@@ -1,12 +1,15 @@
 package com.floralshadow.client.network;
 
+import com.floralshadow.client.vfx.BlossomVortexClientManager;
 import com.floralshadow.core.FlowerCoreType;
 import com.floralshadow.network.BlossomEffectPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -250,11 +253,16 @@ public final class ModClientNetworking {
 		}
 	}
 
+	private static void addManaged(Minecraft client, ParticleOptions opts, double x, double y, double z, double vx, double vy, double vz) {
+		BlossomVortexClientManager.spawnManagedParticle(client, opts, new Vec3(x, y, z), new Vec3(vx, vy, vz), false);
+	}
+
 	/**
-	 * 五大花神核心满蓄瞬间 3D 空间纵深奇观（1.8m ~ 5.8m 纵深，中央 >= 0.95m 严格净空！）：
-	 * 射手第一人称视角与联机周边玩家皆可欣赏到史诗级空间粒子构筑！
+	 * 五大花神核心满蓄瞬间 3D 空间纵深奇观（1.8m ~ 5.8m 纵深，中央 >= 1.15m 严格净空！）：
+	 * 全部花瓣粒子统一经由 BlossomVortexClientManager 纳管（自动将树叶寿命裁剪至 6 秒并受全局箭气力场控制）。
 	 */
 	private static void spawnFullChargeMultiplayerEffect(ClientLevel level, FlowerCoreType type, Vec3 pos, Vec3 direction) {
+		Minecraft client = Minecraft.getInstance();
 		Vec3 dir = direction.lengthSqr() > 1.0E-4 ? direction.normalize() : new Vec3(0.0, 0.0, 1.0);
 		Vec3 worldUp = Math.abs(dir.y) > 0.96 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
 		Vec3 right = dir.cross(worldUp).normalize();
@@ -263,11 +271,10 @@ public final class ModClientNetworking {
 
 		switch (type) {
 			case REDTHORN -> {
-				// 1. 红棘心：3 道深邃中空旋转血色玫瑰风洞环（depths 1.8 / 3.1 / 4.6）
 				ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
 				DustColorTransitionOptions glow = new DustColorTransitionOptions(0xFFF0F5, type.glowColor(), 0.95F);
 				double[] depths = {1.80, 3.10, 4.60};
-				double[] radii = {0.98, 1.30, 1.68};
+				double[] radii = {1.16, 1.42, 1.76};
 				for (int ring = 0; ring < 3; ring++) {
 					Vec3 c = pos.add(dir.scale(depths[ring]));
 					for (int i = 0; i < 18; i++) {
@@ -276,18 +283,17 @@ public final class ModClientNetworking {
 						Vec3 tangent = right.scale(-Math.sin(a)).add(up.scale(Math.cos(a)));
 						Vec3 p = c.add(radial.scale(radii[ring]));
 						Vec3 vel = tangent.scale(0.16).add(radial.scale(0.11)).add(dir.scale(0.09));
-						level.addParticle(petal, p.x, p.y, p.z, vel.x, vel.y, vel.z);
-						level.addParticle(glow, p.x, p.y, p.z, vel.x * 0.7, vel.y * 0.7, vel.z * 0.7);
+						addManaged(client, petal, p.x, p.y, p.z, vel.x, vel.y, vel.z);
+						addManaged(client, glow, p.x, p.y, p.z, vel.x * 0.7, vel.y * 0.7, vel.z * 0.7);
 					}
 				}
 			}
 			case SLUMBER -> {
-				// 2. 眠花种：3 道巨型交错倾斜的「土星银河梦境星环」（±28° 立体空间交错 + 薰衣草/淡粉双瓣 + 星光音符！）
 				ColorParticleOption purplePetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
 				ColorParticleOption pinkPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFFF2B6FF);
 				DustColorTransitionOptions starDust = new DustColorTransitionOptions(0xFFF6D8, type.glowColor(), 1.15F);
 				double[] depths = {2.15, 3.65, 5.25};
-				double[] radii = {1.22, 1.52, 1.85};
+				double[] radii = {1.30, 1.58, 1.88};
 				double[] tilts = {0.49, -0.46, 0.24};
 				for (int ring = 0; ring < 3; ring++) {
 					double dirSign = (ring % 2 == 0) ? 1.0 : -1.0;
@@ -300,13 +306,12 @@ public final class ModClientNetworking {
 						Vec3 radial = right.scale(Math.cos(a)).add(tiltedUp.scale(Math.sin(a)));
 						Vec3 tangent = right.scale(-Math.sin(a) * dirSign).add(tiltedUp.scale(Math.cos(a) * dirSign));
 						Vec3 p = c.add(radial.scale(radii[ring]));
-						// 严格保证瞄准轴心绝对通透
-						if (p.subtract(pos).cross(dir).length() < 1.02) continue;
+						if (p.subtract(pos).cross(dir).length() < 1.18) continue;
 						Vec3 vel = tangent.scale(0.11).add(up.scale(-0.015));
-						level.addParticle((i % 2 == 0) ? purplePetal : pinkPetal, p.x, p.y, p.z, vel.x, vel.y, vel.z);
-						level.addParticle(starDust, p.x, p.y, p.z, vel.x * 0.65, vel.y * 0.65, vel.z * 0.65);
+						addManaged(client, (i % 2 == 0) ? purplePetal : pinkPetal, p.x, p.y, p.z, vel.x, vel.y, vel.z);
+						addManaged(client, starDust, p.x, p.y, p.z, vel.x * 0.65, vel.y * 0.65, vel.z * 0.65);
 						if (i % 5 == 0) {
-							level.addParticle(ParticleTypes.WITCH, p.x, p.y, p.z, 0.0, 0.02, 0.0);
+							addManaged(client, ParticleTypes.WITCH, p.x, p.y, p.z, 0.0, 0.02, 0.0);
 						}
 						if (ring == 1 && i % 7 == 0) {
 							level.addParticle(ParticleTypes.NOTE, p.x, p.y, p.z, 0.72 + rand.nextDouble() * 0.24, 0.02, 0.0);
@@ -315,14 +320,12 @@ public final class ModClientNetworking {
 				}
 			}
 			case ORCHID -> {
-				// 3. 幽兰魄：横跨左右 3.2m 宽的「发光蝴蝶兰巨翼华盖」+ 3 道纵深清澈水镜涟漪光环！
 				ColorParticleOption cyanPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
 				ColorParticleOption whitePetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFFE6FCFF);
 				DustColorTransitionOptions aquaGlow = new DustColorTransitionOptions(0xF2FEFF, type.primaryColor(), 1.10F);
 
-				// 3 道纵深水镜隧道环（中心完全澄澈）
 				double[] depths = {1.95, 3.45, 5.15};
-				double[] radii = {1.12, 1.44, 1.80};
+				double[] radii = {1.22, 1.50, 1.84};
 				for (int ring = 0; ring < 3; ring++) {
 					Vec3 c = pos.add(dir.scale(depths[ring]));
 					for (int i = 0; i < 20; i++) {
@@ -330,42 +333,38 @@ public final class ModClientNetworking {
 						Vec3 radial = right.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
 						Vec3 p = c.add(radial.scale(radii[ring]));
 						Vec3 vel = radial.scale(0.055).add(dir.scale(0.09));
-						level.addParticle(aquaGlow, p.x, p.y, p.z, vel.x, vel.y, vel.z);
+						addManaged(client, aquaGlow, p.x, p.y, p.z, vel.x, vel.y, vel.z);
 						if (i % 3 == 0) {
-							level.addParticle(ParticleTypes.GLOW, p.x, p.y, p.z, vel.x * 0.8, vel.y + 0.04, vel.z * 0.8);
+							addManaged(client, ParticleTypes.GLOW, p.x, p.y, p.z, vel.x * 0.8, vel.y + 0.04, vel.z * 0.8);
 						}
 					}
 				}
 
-				// 左右对称 3.2 米宽双层发光蝴蝶兰巨翼华盖（上翼高扬、下翼舒卷）
 				for (int side = -1; side <= 1; side += 2) {
 					for (int i = 0; i <= 14; i++) {
 						double t = i / 14.0;
 						double depth = 2.0 + t * 2.1;
-						double xSpan = side * (1.05 + t * 1.45);
-						// 上翼优美上翘曲线
+						double xSpan = side * (1.20 + t * 1.45);
 						double yUpper = 0.25 + Math.sin(t * Math.PI * 0.85) * 1.38;
 						Vec3 pUp = pos.add(dir.scale(depth)).add(right.scale(xSpan)).add(up.scale(yUpper));
 						Vec3 vUp = right.scale(side * 0.08).add(up.scale(0.07)).add(dir.scale(0.05));
-						level.addParticle((i % 2 == 0) ? cyanPetal : whitePetal, pUp.x, pUp.y, pUp.z, vUp.x, vUp.y, vUp.z);
-						level.addParticle(ParticleTypes.GLOW, pUp.x, pUp.y, pUp.z, vUp.x * 0.7, vUp.y * 0.7, vUp.z * 0.7);
+						addManaged(client, (i % 2 == 0) ? cyanPetal : whitePetal, pUp.x, pUp.y, pUp.z, vUp.x, vUp.y, vUp.z);
+						addManaged(client, ParticleTypes.GLOW, pUp.x, pUp.y, pUp.z, vUp.x * 0.7, vUp.y * 0.7, vUp.z * 0.7);
 
-						// 下翼温婉弧垂曲线
 						double yLower = -0.18 - Math.sin(t * Math.PI * 0.80) * 1.02;
 						Vec3 pLow = pos.add(dir.scale(depth)).add(right.scale(xSpan * 0.92)).add(up.scale(yLower));
-						level.addParticle((i % 3 == 0) ? whitePetal : cyanPetal, pLow.x, pLow.y, pLow.z, vUp.x * 0.8, -0.02, vUp.z * 0.8);
+						addManaged(client, (i % 3 == 0) ? whitePetal : cyanPetal, pLow.x, pLow.y, pLow.z, vUp.x * 0.8, -0.02, vUp.z * 0.8);
 						if (i % 4 == 0) {
-							level.addParticle(ParticleTypes.END_ROD, pUp.x, pUp.y, pUp.z, vUp.x * 0.5, 0.04, vUp.z * 0.5);
+							addManaged(client, ParticleTypes.END_ROD, pUp.x, pUp.y, pUp.z, vUp.x * 0.5, 0.04, vUp.z * 0.5);
 						}
 					}
 				}
 			}
 			case SUN_EMBER -> {
-				// 4. 逐阳烬：3 道近大远小递缩「太阳神力电磁炮加速环」（漏斗光学聚能透视！1.8m r=1.58 → 3.6m r=1.28 → 5.6m r=0.98）
 				ColorParticleOption goldPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
 				DustColorTransitionOptions whiteGold = new DustColorTransitionOptions(0xFFFFFF, type.primaryColor(), 1.25F);
 				double[] depths = {1.85, 3.65, 5.65};
-				double[] radii = {1.58, 1.28, 0.98};
+				double[] radii = {1.62, 1.36, 1.20};
 				for (int ring = 0; ring < 3; ring++) {
 					Vec3 c = pos.add(dir.scale(depths[ring]));
 					int pts = 22;
@@ -375,27 +374,26 @@ public final class ModClientNetworking {
 						Vec3 tangent = right.scale(-Math.sin(a)).add(up.scale(Math.cos(a)));
 						Vec3 p = c.add(radial.scale(radii[ring]));
 						Vec3 vel = dir.scale(0.18).add(tangent.scale(0.09));
-						level.addParticle(whiteGold, p.x, p.y, p.z, vel.x, vel.y, vel.z);
+						addManaged(client, whiteGold, p.x, p.y, p.z, vel.x, vel.y, vel.z);
 						if (i % 2 == 0) {
-							level.addParticle(goldPetal, p.x, p.y, p.z, vel.x * 0.85, vel.y * 0.85, vel.z * 0.85);
+							addManaged(client, goldPetal, p.x, p.y, p.z, vel.x * 0.85, vel.y * 0.85, vel.z * 0.85);
 						}
 						if (i % 3 == 0) {
-							level.addParticle(ParticleTypes.FLAME, p.x, p.y, p.z, dir.x * 0.14, dir.y * 0.14, dir.z * 0.14);
+							addManaged(client, ParticleTypes.FLAME, p.x, p.y, p.z, dir.x * 0.14, dir.y * 0.14, dir.z * 0.14);
 						}
 						if (i % 5 == 0) {
-							level.addParticle(ParticleTypes.END_ROD, p.x, p.y, p.z, dir.x * 0.22, dir.y * 0.22, dir.z * 0.22);
+							addManaged(client, ParticleTypes.END_ROD, p.x, p.y, p.z, dir.x * 0.22, dir.y * 0.22, dir.z * 0.22);
 						}
 					}
 				}
 			}
 			case WITHER_CURSE -> {
-				// 5. 枯荣咒：前方 2.4m & 4.2m 垂直于视线凌空展开「巨型中空暗紫深渊五芒星法阵 + 5 尖角电光灵魂青火柱」！
 				ColorParticleOption darkPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF42195E);
 				DustColorTransitionOptions darkSigil = new DustColorTransitionOptions(type.glowColor(), 0x160A1E, 1.35F);
 				DustColorTransitionOptions soulCyan = new DustColorTransitionOptions(0xC8FFFF, 0x3AD6E6, 1.15F);
 
 				double[] depths = {2.45, 4.20};
-				double[] radii = {1.38, 1.76};
+				double[] radii = {1.42, 1.78};
 				for (int ring = 0; ring < 2; ring++) {
 					Vec3 c = pos.add(dir.scale(depths[ring]));
 					int pts = ring == 0 ? 28 : 24;
@@ -404,24 +402,22 @@ public final class ModClientNetworking {
 						Vec3 radial = right.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
 						Vec3 tangent = right.scale(Math.sin(a)).add(up.scale(-Math.cos(a)));
 						Vec3 p = c.add(radial.scale(radii[ring]));
-						level.addParticle(darkSigil, p.x, p.y, p.z, tangent.x * 0.05, tangent.y * 0.05, tangent.z * 0.05);
+						addManaged(client, darkSigil, p.x, p.y, p.z, tangent.x * 0.05, tangent.y * 0.05, tangent.z * 0.05);
 						if (i % 2 == 0) {
-							level.addParticle(darkPetal, p.x, p.y, p.z, tangent.x * 0.08, tangent.y * 0.08, tangent.z * 0.08);
+							addManaged(client, darkPetal, p.x, p.y, p.z, tangent.x * 0.08, tangent.y * 0.08, tangent.z * 0.08);
 						}
 					}
 
-					// 五芒星 5 个外缘尖角：每个顶点猛烈燃起电光青灵魂火 + 两条向内刻画的外缘符文短翼（中心 >= 1.02m 绝不越界！）
 					for (int v = 0; v < 5; v++) {
 						double a = -Math.PI * 0.5 + (Math.PI * 2.0 * v) / 5.0;
 						Vec3 vRad = right.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
 						Vec3 vPos = c.add(vRad.scale(radii[ring] + 0.14));
-						level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, vPos.x, vPos.y, vPos.z, 0.0, 0.06, 0.0);
-						level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, vPos.x, vPos.y, vPos.z, vRad.x * 0.08, vRad.y * 0.08, vRad.z * 0.08);
+						addManaged(client, ParticleTypes.SOUL_FIRE_FLAME, vPos.x, vPos.y, vPos.z, 0.0, 0.06, 0.0);
+						addManaged(client, ParticleTypes.SOUL_FIRE_FLAME, vPos.x, vPos.y, vPos.z, vRad.x * 0.08, vRad.y * 0.08, vRad.z * 0.08);
 						level.addParticle(ParticleTypes.SOUL, vPos.x, vPos.y, vPos.z, 0.0, 0.08, 0.0);
-						// 顶点外侧尖刺电光青符文线
 						for (int s = 1; s <= 3; s++) {
 							Vec3 spike = c.add(vRad.scale(radii[ring] + 0.12 * s));
-							level.addParticle(soulCyan, spike.x, spike.y, spike.z, 0.0, 0.01, 0.0);
+							addManaged(client, soulCyan, spike.x, spike.y, spike.z, 0.0, 0.01, 0.0);
 						}
 					}
 				}
