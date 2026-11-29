@@ -369,9 +369,9 @@ public class FallingBlossomBowItem extends BowItem {
 						SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.35F);
 				ModNetworking.broadcastEffect(
 						serverLevel,
-						BlossomEffectPayload.EffectKind.ARROW_HIT,
+						BlossomEffectPayload.EffectKind.ORCHID_GROUP_HEAL,
 						FlowerCoreType.ORCHID,
-						player.position().add(0.0, 1.0, 0.0)
+						player.position()
 				);
 			}
 

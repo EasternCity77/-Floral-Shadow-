@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.function.IntFunction;
 
 /**
- * S2C 特效广播数据包：携带位置与朝向矢量，支持定向特效（如满蓄气旋风洞）。
+ * S2C 特效广播数据包：涵盖五大花神核心各自独立的满蓄、命中、治疗、净化、生境与召唤法阵演出事件。
  */
 public record BlossomEffectPayload(
 		EffectKind kind,
@@ -40,7 +40,13 @@ public record BlossomEffectPayload(
 		FULL_CHARGE(0),
 		ARROW_HIT(1),
 		ARROW_CRIT_HIT(2),
-		CORE_DEPLETED(3);
+		CORE_DEPLETED(3),
+		SLUMBER_MIST_RING(4),
+		ORCHID_ALLY_HEAL(5),
+		ORCHID_GROUP_HEAL(6),
+		ORCHID_UNDEAD_PURIFY(7),
+		SUN_HABITAT_BLOOM(8),
+		WITHER_SUMMON_CIRCLE(9);
 
 		public static final IntFunction<EffectKind> BY_ID = ByIdMap.continuous(
 				EffectKind::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO

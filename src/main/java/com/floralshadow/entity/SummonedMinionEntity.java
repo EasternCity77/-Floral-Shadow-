@@ -1,8 +1,14 @@
 package com.floralshadow.entity;
 
+import com.floralshadow.core.FlowerCoreType;
+import com.floralshadow.network.BlossomEffectPayload;
+import com.floralshadow.network.ModNetworking;
 import com.floralshadow.registry.ModEntities;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -70,7 +76,14 @@ public class SummonedMinionEntity extends Zombie {
 		level.addFreshEntity(minion);
 		list.add(minion);
 
-		level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 0.5, z, 12, 0.3, 0.3, 0.3, 0.03);
+		// 在地面绘出暗紫 + 灵魂青「亡灵召唤法阵」并伴随灵魂破土音效！
+		ModNetworking.broadcastEffect(
+				level,
+				BlossomEffectPayload.EffectKind.WITHER_SUMMON_CIRCLE,
+				FlowerCoreType.WITHER_CURSE,
+				new Vec3(x, y, z)
+		);
+		level.playSound(null, x, y, z, SoundEvents.SOUL_ESCAPE, SoundSource.PLAYERS, 1.2F, 0.85F);
 		return minion;
 	}
 

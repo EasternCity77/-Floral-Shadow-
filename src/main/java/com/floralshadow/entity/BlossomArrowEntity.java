@@ -148,47 +148,114 @@ public class BlossomArrowEntity extends AbstractArrow {
 			dz = vel.z;
 		}
 
-		DustColorTransitionOptions ribbonDust = new DustColorTransitionOptions(
-				crit ? 0xFFF0F4 : type.glowColor(),
-				type.primaryColor(),
-				crit ? 1.65F : 1.35F
-		);
-		ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
+		// 构建垂直于弹道方向的正交基，供 5 种核心渲染截然不同的弹道几何轨迹
+		Vec3 fwd = new Vec3(dx, dy, dz);
+		double len = fwd.length();
+		Vec3 dir = len > 1.0E-4 ? fwd.scale(1.0 / len) : new Vec3(0.0, 0.0, 1.0);
+		Vec3 worldUp = Math.abs(dir.y) > 0.96 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+		Vec3 right = dir.cross(worldUp).normalize();
+		Vec3 up = right.cross(dir).normalize();
 
-		int steps = crit ? 14 : 10;
-		for (int i = 0; i < steps; i++) {
-			double t = i / (double) steps;
-			double spiralAngle = (this.tickCount + t) * 1.45;
-			double spiralRadius = crit ? 0.14 : 0.09;
-			double px = this.getX() - dx * t + Math.cos(spiralAngle) * spiralRadius;
-			double py = this.getY() - dy * t + Math.sin(spiralAngle) * spiralRadius;
-			double pz = this.getZ() - dz * t + Math.sin(spiralAngle + 1.57) * spiralRadius;
-			this.level().addParticle(ribbonDust, px, py, pz, 0.0, 0.005, 0.0);
-
-			if (i % 3 == 0) {
-				this.level().addParticle(
-						petal,
-						this.getX() - dx * t,
-						this.getY() - dy * t,
-						this.getZ() - dz * t,
-						(this.random.nextDouble() - 0.5) * 0.06,
-						-0.015 + (this.random.nextDouble() - 0.5) * 0.03,
-						(this.random.nextDouble() - 0.5) * 0.06
-				);
+		switch (type) {
+			case REDTHORN -> {
+				// 1. 红棘心：双股高速螺旋血红玫瑰丝带 + 纷飞红花瓣（暴击加星芒）
+				DustColorTransitionOptions ribbon = new DustColorTransitionOptions(
+						crit ? 0xFFF0F4 : type.glowColor(), type.primaryColor(), crit ? 1.65F : 1.30F);
+				ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
+				int steps = crit ? 12 : 9;
+				for (int i = 0; i < steps; i++) {
+					double t = i / (double) steps;
+					double angle = (this.tickCount + t) * 1.65;
+					double r = crit ? 0.16 : 0.11;
+					double bx = this.getX() - dx * t;
+					double by = this.getY() - dy * t;
+					double bz = this.getZ() - dz * t;
+					Vec3 off = right.scale(Math.cos(angle) * r).add(up.scale(Math.sin(angle) * r));
+					this.level().addParticle(ribbon, bx + off.x, by + off.y, bz + off.z, 0.0, 0.004, 0.0);
+					if (crit) {
+						this.level().addParticle(ribbon, bx - off.x, by - off.y, bz - off.z, 0.0, 0.004, 0.0);
+					}
+					if (i % 3 == 0) {
+						this.level().addParticle(petal, bx, by, bz,
+								(this.random.nextDouble() - 0.5) * 0.06, -0.015, (this.random.nextDouble() - 0.5) * 0.06);
+					}
+				}
+				if (crit) {
+					this.level().addParticle(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+				}
 			}
-		}
-
-		if (crit || type == FlowerCoreType.SUN_EMBER) {
-			this.level().addParticle(
-					ParticleTypes.END_ROD,
-					this.getX(), this.getY(), this.getZ(),
-					(this.random.nextDouble() - 0.5) * 0.04,
-					(this.random.nextDouble() - 0.5) * 0.04,
-					(this.random.nextDouble() - 0.5) * 0.04
-			);
-		}
-		if (type == FlowerCoreType.WITHER_CURSE && this.tickCount % 2 == 0) {
-			this.level().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY(), this.getZ(), 0.0, 0.01, 0.0);
+			case SLUMBER -> {
+				// 2. 眠花种：梦幻左右摇曳的「S 型正弦波浪紫梦飘带」+ 魔幻星屑
+				DustColorTransitionOptions wave = new DustColorTransitionOptions(0xE8B8FF, type.primaryColor(), 1.15F);
+				for (int i = 0; i < 8; i++) {
+					double t = i / 8.0;
+					double sway = Math.sin((this.tickCount - t) * 1.15) * 0.24;
+					double bx = this.getX() - dx * t + right.x * sway;
+					double by = this.getY() - dy * t + right.y * sway;
+					double bz = this.getZ() - dz * t + right.z * sway;
+					this.level().addParticle(wave, bx, by, bz, 0.0, 0.012, 0.0);
+					if (i % 4 == 0) {
+						this.level().addParticle(ParticleTypes.WITCH, bx, by, bz, 0.0, 0.02, 0.0);
+					}
+				}
+			}
+			case ORCHID -> {
+				// 3. 幽兰魄：零烟雾的「清澈上浮流萤星廊」——冰蓝萤火与纤细水光点随风轻扬
+				DustColorTransitionOptions glowRibbon = new DustColorTransitionOptions(0xF0FDFF, type.primaryColor(), 0.72F);
+				for (int i = 0; i < 6; i++) {
+					double t = i / 6.0;
+					double bx = this.getX() - dx * t;
+					double by = this.getY() - dy * t;
+					double bz = this.getZ() - dz * t;
+					this.level().addParticle(glowRibbon, bx, by, bz, 0.0, 0.02, 0.0);
+					if (i % 2 == 0) {
+						this.level().addParticle(ParticleTypes.GLOW,
+								bx + (this.random.nextDouble() - 0.5) * 0.22,
+								by + (this.random.nextDouble() - 0.5) * 0.22,
+								bz + (this.random.nextDouble() - 0.5) * 0.22,
+								(this.random.nextDouble() - 0.5) * 0.02, 0.045, (this.random.nextDouble() - 0.5) * 0.02);
+					}
+				}
+			}
+			case SUN_EMBER -> {
+				// 4. 逐阳烬：笔直炽烈「太阳彗星火尾」——中心白金光芯 + 四散火星
+				DustColorTransitionOptions coreBeam = new DustColorTransitionOptions(0xFFFFFF, type.primaryColor(), 1.15F);
+				for (int i = 0; i < 10; i++) {
+					double t = i / 10.0;
+					double bx = this.getX() - dx * t;
+					double by = this.getY() - dy * t;
+					double bz = this.getZ() - dz * t;
+					this.level().addParticle(coreBeam, bx, by, bz, 0.0, 0.0, 0.0);
+					if (i % 3 == 0) {
+						this.level().addParticle(ParticleTypes.SMALL_FLAME, bx, by, bz,
+								(this.random.nextDouble() - 0.5) * 0.07,
+								(this.random.nextDouble() - 0.5) * 0.07,
+								(this.random.nextDouble() - 0.5) * 0.07);
+					}
+				}
+				this.level().addParticle(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+			}
+			case WITHER_CURSE -> {
+				// 5. 枯荣咒：漆黑怨烟与跃动的青色灵魂火（SOUL_FIRE_FLAME）双股交织疾驰
+				DustColorTransitionOptions darkStrand = new DustColorTransitionOptions(type.glowColor(), 0x160D1C, 1.35F);
+				for (int i = 0; i < 8; i++) {
+					double t = i / 8.0;
+					double bx = this.getX() - dx * t;
+					double by = this.getY() - dy * t;
+					double bz = this.getZ() - dz * t;
+					this.level().addParticle(darkStrand, bx, by, bz, 0.0, 0.008, 0.0);
+					if (i % 3 == 0) {
+						this.level().addParticle(ParticleTypes.SMOKE, bx, by, bz, 0.0, 0.015, 0.0);
+					}
+					if (i % 4 == 0) {
+						this.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME,
+								bx + (this.random.nextDouble() - 0.5) * 0.14,
+								by + (this.random.nextDouble() - 0.5) * 0.14,
+								bz + (this.random.nextDouble() - 0.5) * 0.14,
+								0.0, 0.02, 0.0);
+					}
+				}
+			}
 		}
 	}
 
@@ -273,7 +340,7 @@ public class BlossomArrowEntity extends AbstractArrow {
 			}
 
 			this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.1F, 1.4F);
-			ModNetworking.broadcastEffect(level, BlossomEffectPayload.EffectKind.ARROW_HIT, FlowerCoreType.ORCHID, hitPos);
+			ModNetworking.broadcastEffect(level, BlossomEffectPayload.EffectKind.ORCHID_ALLY_HEAL, FlowerCoreType.ORCHID, ally.position());
 		} else {
 			this.playSound(SoundEvents.AMETHYST_BLOCK_STEP, 0.6F, 1.2F);
 		}
@@ -299,11 +366,12 @@ public class BlossomArrowEntity extends AbstractArrow {
 				}
 			}
 			case ORCHID -> {
-				// 命中亡灵造成等量真实伤害（至多 5 点）
+				// 命中亡灵造成等量真实伤害（至多 5 点）并降下圣洁月光净化光柱！
 				if (target.is(EntityTypeTags.UNDEAD)) {
 					float purifyDmg = Math.max(1.0F, 5.0F * this.chargePower);
 					DamageSource purify = level.damageSources().source(ModDamageTypes.ORCHID_PURIFY, this, owner != null ? owner : this);
 					target.hurtServer(level, purify, purifyDmg);
+					ModNetworking.broadcastEffect(level, BlossomEffectPayload.EffectKind.ORCHID_UNDEAD_PURIFY, FlowerCoreType.ORCHID, target.position());
 				}
 				// 敌方施加 30 秒赏金标记（Boss 免疫）
 				if (!isBoss) {
@@ -339,36 +407,41 @@ public class BlossomArrowEntity extends AbstractArrow {
 		}
 		FlowerCoreType coreType = getCoreType();
 
-		// 眠花种命中方块：生成半径 3 格、持续 20 秒的紫色减速迷雾弹
+		// 眠花种命中方块：生成半径 3 格、持续 20 秒的紫色减速迷雾弹，并播放精确 3 格边界冲击环
 		if (coreType == FlowerCoreType.SLUMBER) {
 			Vec3 loc = result.getLocation();
 			UUID ownerId = this.getOwner() != null ? this.getOwner().getUUID() : null;
 			BlossomMistCloudEntity mist = new BlossomMistCloudEntity(serverLevel, loc.x, loc.y, loc.z, ownerId);
 			serverLevel.addFreshEntity(mist);
+			ModNetworking.broadcastEffect(serverLevel, BlossomEffectPayload.EffectKind.SLUMBER_MIST_RING, FlowerCoreType.SLUMBER, loc);
 			this.playSound(SoundEvents.SPLASH_POTION_BREAK, 0.85F, 1.15F);
 			this.discard();
+			return;
 		} else if (coreType == FlowerCoreType.SUN_EMBER) {
 			// 逐阳烬「生境转化（防拆家版）」：命中石头/花岗岩/泥土/草方块时，在相邻空气表面附着发光地衣或 10% 临时圣光微粒
-			handleSunEmberHabitatConvert(serverLevel, result);
+			if (handleSunEmberHabitatConvert(serverLevel, result)) {
+				ModNetworking.broadcastEffect(serverLevel, BlossomEffectPayload.EffectKind.SUN_HABITAT_BLOOM, FlowerCoreType.SUN_EMBER, result.getLocation());
+				return;
+			}
 		}
 
 		ModNetworking.broadcastEffect(serverLevel, BlossomEffectPayload.EffectKind.ARROW_HIT, coreType, result.getLocation());
 	}
 
-	private void handleSunEmberHabitatConvert(ServerLevel level, BlockHitResult result) {
+	private boolean handleSunEmberHabitatConvert(ServerLevel level, BlockHitResult result) {
 		BlockPos hitPos = result.getBlockPos();
 		BlockState hitState = level.getBlockState(hitPos);
 		if (!hitState.is(Blocks.STONE)
 				&& !hitState.is(Blocks.GRANITE)
 				&& !hitState.is(Blocks.DIRT)
 				&& !hitState.is(Blocks.GRASS_BLOCK)) {
-			return;
+			return false;
 		}
 
 		long posKey = hitPos.asLong();
 		long now = level.getGameTime();
 		if (now < SUN_CONVERT_COOLDOWN.getOrDefault(posKey, 0L)) {
-			return;
+			return false;
 		}
 		SUN_CONVERT_COOLDOWN.put(posKey, now + 100L); // 同位置 5 秒冷却
 
@@ -379,16 +452,19 @@ public class BlossomArrowEntity extends AbstractArrow {
 		// 10% 概率在相邻空气生成 30 秒临时圣光微粒（照明且不拆家、不刷萤石）
 		if (attachState.isAir() && level.getRandom().nextFloat() < 0.10F) {
 			level.setBlock(attachPos, ModBlocks.TEMPORARY_SUNLIGHT_ORB.defaultBlockState(), 3);
-			return;
+			return true;
 		}
 
 		// 90% 概率在相邻空气面附着生长发光地衣（若已有发光地衣则叠加该面）
 		BooleanProperty faceProp = MultifaceBlock.getFaceProperty(hitFace.getOpposite());
 		if (attachState.isAir()) {
 			level.setBlock(attachPos, Blocks.GLOW_LICHEN.defaultBlockState().setValue(faceProp, true), 3);
+			return true;
 		} else if (attachState.is(Blocks.GLOW_LICHEN) && !attachState.getValue(faceProp)) {
 			level.setBlock(attachPos, attachState.setValue(faceProp, true), 3);
+			return true;
 		}
+		return false;
 	}
 
 	@Override
