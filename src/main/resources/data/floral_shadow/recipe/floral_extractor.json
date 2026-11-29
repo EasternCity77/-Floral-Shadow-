@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "minecraft:cobblestone",
+    "D": "#floral_shadow:flower_dusts",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "DGD",
+    "PPP",
+    "C C"
+  ],
+  "result": {
+    "id": "floral_shadow:floral_extractor"
+  }
+}

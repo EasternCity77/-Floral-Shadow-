@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "working=false": { "model": "floral_shadow:block/floral_extractor" },
+    "working=true":  { "model": "floral_shadow:block/floral_extractor_working" }
+  }
+}

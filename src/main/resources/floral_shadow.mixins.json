@@ -3,7 +3,8 @@
 	"package": "com.floralshadow.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"AnvilMenuMixin"
+		"AnvilMenuMixin",
+		"MobSleepMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

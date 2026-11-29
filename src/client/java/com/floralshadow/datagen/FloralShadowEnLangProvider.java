@@ -1,5 +1,6 @@
 package com.floralshadow.datagen;
 
+import com.floralshadow.registry.ModBlocks;
 import com.floralshadow.registry.ModItems;
 import com.floralshadow.registry.ModMobEffects;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -9,7 +10,7 @@ import net.minecraft.core.HolderLookup;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * 英文（en_us）语言文件生成器。
+ * 英文（en_us）语言文件生成器（M1 + M2 全量翻译）。
  */
 public class FloralShadowEnLangProvider extends FabricLanguageProvider {
 	public FloralShadowEnLangProvider(
@@ -25,15 +26,35 @@ public class FloralShadowEnLangProvider extends FabricLanguageProvider {
 		builder.add("tag.item.floral_shadow.flower_dusts", "Flower Dusts");
 		builder.add("tag.item.floral_shadow.blossom_cores", "Flower God Cores");
 		builder.add("tag.item.floral_shadow.blossom_dews", "Blossom Dews");
+		builder.add("tag.item.floral_shadow.spirit_flowers", "Spirit Flowers");
 		builder.add("key.category.floral_shadow.main", "Floral Shadow");
 		builder.add("key.floral_shadow.open_bow_core", "Open Falling Blossom Bow Core Slot");
 
 		builder.add("container.floral_shadow.blossom_pouch", "Blossom Pouch");
 		builder.add("container.floral_shadow.bow_core", "Falling Blossom Bow Core");
+		builder.add("container.floral_shadow.floral_extractor", "Floral Extractor");
+		builder.add("container.floral_shadow.blossom_altar", "Blossom Altar");
+
+		builder.add(ModBlocks.FLORAL_EXTRACTOR, "Floral Extractor");
+		builder.add(ModBlocks.BLOSSOM_ALTAR, "Blossom Altar");
+		builder.add(ModBlocks.TEMPORARY_WITHER_ROSE, "Flower of Death");
+		builder.add(ModBlocks.TEMPORARY_SUNLIGHT_ORB, "Sunlight Mote");
 
 		builder.add(ModItems.FALLING_BLOSSOM_BOW, "Falling Blossom Bow");
 		builder.add(ModItems.BLOSSOM_POUCH, "Blossom Pouch");
+		builder.add(ModItems.SPRING_BREATH_CRYSTAL, "Spring Breath Crystal");
+
 		builder.add(ModItems.REDTHORN_HEART, "Redthorn Heart");
+		builder.add(ModItems.SLUMBER_SEED, "Slumber Seed");
+		builder.add(ModItems.ORCHID_SOUL, "Orchid Soul");
+		builder.add(ModItems.SUN_EMBER, "Sun Ember");
+		builder.add(ModItems.WITHER_CURSE, "Wither Curse");
+
+		builder.add(ModItems.CRIMSON_ROSE, "Crimson Spirit Rose");
+		builder.add(ModItems.SLUMBER_POPPY, "Slumber Spirit Bloom");
+		builder.add(ModItems.SPIRIT_ORCHID, "Spirit Blue Orchid");
+		builder.add(ModItems.SOLAR_SUNFLOWER, "Solar Spirit Sunflower");
+		builder.add(ModItems.WITHERED_ROSE, "Cursed Spirit Rose");
 
 		builder.add(ModItems.REDTHORN_FLOWER_DUST, "Redthorn Flower Dust");
 		builder.add(ModItems.SLUMBER_FLOWER_DUST, "Slumber Flower Dust");
@@ -54,20 +75,37 @@ public class FloralShadowEnLangProvider extends FabricLanguageProvider {
 		builder.add("core.floral_shadow.wither_curse.dust_short", "Wither Curse Dust");
 
 		builder.add(ModMobEffects.BLEEDING.value(), "Bleeding");
+		builder.add(ModMobEffects.SLEEP.value(), "Slumber");
+		builder.add(ModMobEffects.SLEEP_IMMUNITY.value(), "Slumber Immunity");
+		builder.add(ModMobEffects.CONFUSION.value(), "Confusion");
+		builder.add(ModMobEffects.BOUNTY_MARK.value(), "Blossom Bounty");
+		builder.add(ModMobEffects.SUNBURN.value(), "Sunburn");
 		builder.add("entity.floral_shadow.blossom_arrow", "Blossom Arrow");
+		builder.add("entity.floral_shadow.blossom_mist", "Slumber Mist");
+		builder.add("entity.floral_shadow.summoned_minion", "Withered Minion");
 
 		builder.add("death.attack.floral_shadow.bleeding", "%1$s bled out");
 		builder.add("death.attack.floral_shadow.bleeding.player", "%1$s bled out from %2$s's Redthorn");
 		builder.add("death.attack.floral_shadow.blossom_arrow", "%1$s was pierced by a Blossom Arrow");
 		builder.add("death.attack.floral_shadow.blossom_arrow.player", "%1$s was shot by %2$s's Falling Blossom Bow");
+		builder.add("death.attack.floral_shadow.sunburn", "%1$s was scorched by sunlight");
+		builder.add("death.attack.floral_shadow.sunburn.player", "%1$s was scorched by %2$s's Sun Ember");
+		builder.add("death.attack.floral_shadow.orchid_purify", "%1$s was purified by Orchid light");
+		builder.add("death.attack.floral_shadow.orchid_purify.player", "%1$s was purified by %2$s's Orchid Soul");
 
 		builder.add("tooltip.floral_shadow.flower_dust", "Store in a Blossom Pouch to supply Falling Blossom Bow");
 		builder.add("tooltip.floral_shadow.blossom_dew", "Anvil repair: restores %1$s core durability for %2$s XP levels per bottle (stackable, no penalty)");
+		builder.add("tooltip.floral_shadow.spirit_flower", "Infused in a Floral Extractor; combine with Spring Breath Crystal & catalyst at a Blossom Altar to forge a Core");
+		builder.add("tooltip.floral_shadow.spring_breath_crystal", "Forged at a Blossom Altar in Flower Forest or Sunflower Plains; catalyst for Falling Blossom Bow and Cores");
 		builder.add("tooltip.floral_shadow.core_durability", "Core Durability: %1$s / %2$s");
 		builder.add("tooltip.floral_shadow.core_withered", "Warning: Core is withering (<20%), repair with Dew soon");
 		builder.add("tooltip.floral_shadow.core_depleted", "Core depleted! Remove via GUI and repair on an Anvil with Dew");
 		builder.add("tooltip.floral_shadow.redthorn_crit", "Redthorn Crit: %1$s%% / 40%% (%2$s kills)");
-		builder.add("tooltip.floral_shadow.redthorn_desc", "Physical Burst · 10s Bleed (max 2) · Full-charge 3x Split · Kill Crit Scaling");
+		builder.add("tooltip.floral_shadow.core_desc.redthorn", "Physical Burst · 10s Bleed (max 2) · Full-charge 3x Split · Kill Crit Scaling");
+		builder.add("tooltip.floral_shadow.core_desc.slumber", "Crowd Control · 5s Sleep (10s immunity) into 2s Confusion · Block hit creates 20s slow mist");
+		builder.add("tooltip.floral_shadow.core_desc.orchid", "Support & Heal · Heals/cleanses allies without harm, true dmg to Undead · Full-charge group Regen II · Bounty flower drop");
+		builder.add("tooltip.floral_shadow.core_desc.sun_ember", "Solar Mastery · 10s Sunburn in daylight (+50% vs Undead) · +30% day / -20% night draw · Grows glow lichen & light orbs");
+		builder.add("tooltip.floral_shadow.core_desc.wither_curse", "Dark Curse · 5s Wither & temporary Wither Rose · Kills raise loyal baby zombies (max 2) · Attracts undead in hotbar");
 		builder.add("tooltip.floral_shadow.bow_no_core", "No Core Socketed (uses regular arrows)");
 		builder.add("tooltip.floral_shadow.bow_socketed_core", "Socketed Core: ");
 		builder.add("tooltip.floral_shadow.status_active", "[Active]");
@@ -81,9 +119,16 @@ public class FloralShadowEnLangProvider extends FabricLanguageProvider {
 		builder.add("gui.floral_shadow.bow_core.empty", "Insert a Flower God Core");
 		builder.add("gui.floral_shadow.bow_core.depleted", "Core depleted - remove & repair with Dew");
 		builder.add("gui.floral_shadow.bow_core.durability", "Core Durability: %1$s / %2$s");
+		builder.add("gui.floral_shadow.extractor.idle", "Place matching vanilla flower + 4 Flower Dust");
+		builder.add("gui.floral_shadow.extractor.progress", "Infusing Spirit Flower: %1$s%%");
+		builder.add("gui.floral_shadow.altar.idle", "Place ritual ingredients to begin");
+		builder.add("gui.floral_shadow.altar.channeling", "Channeling Ritual: %1$s%%");
+		builder.add("gui.floral_shadow.altar.biome_required", "Requires Flower Forest or Sunflower Plains!");
+		builder.add("gui.floral_shadow.altar.structure_broken", "8 surrounding potted flowers incomplete!");
 		builder.add("message.floral_shadow.missing_flower_dust", "Missing %1$s in your Blossom Pouch!");
 		builder.add("message.floral_shadow.core_depleted_hint", "Core depleted - firing regular arrows (press G to remove & repair)");
 		builder.add("message.floral_shadow.core_just_depleted", "Flower Core depleted! Press G to remove and repair with Dew");
 		builder.add("message.floral_shadow.redthorn_crit_up", "Redthorn Crit Chance increased to %1$s%% (%2$s kills)");
+		builder.add("message.floral_shadow.altar_incomplete", "Blossom Altar incomplete: missing %1$s potted flower(s) around it!");
 	}
 }

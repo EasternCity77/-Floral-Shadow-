@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "floral_shadow:item/bow_orchid_pulling_0"
+  }
+}

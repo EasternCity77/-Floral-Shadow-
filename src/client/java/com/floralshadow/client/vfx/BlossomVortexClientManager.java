@@ -60,6 +60,7 @@ public final class BlossomVortexClientManager {
 
 		ItemStack bow = player.getUseItem();
 		int usedTicks = bow.getUseDuration(player) - player.getUseItemRemainingTicks();
+		int requiredTicks = FallingBlossomBowItem.getRequiredChargeTicks(level, player, bow);
 		FlowerCoreType activeCore = FallingBlossomBowItem.getActiveCoreType(bow);
 
 		Vec3 eye = player.getEyePosition();
@@ -69,10 +70,10 @@ public final class BlossomVortexClientManager {
 		Vec3 up = right.cross(forward).normalize();
 		RandomSource rand = level.getRandom();
 
-		if (usedTicks < 20) {
+		if (usedTicks < requiredTicks) {
 			gustTriggeredForCurrentDraw = false;
 			postGustTicks = 0;
-			spawnGatheringCloud(client, activeCore, eye, forward, right, up, usedTicks, rand);
+			spawnGatheringCloud(client, activeCore, eye, forward, right, up, usedTicks, requiredTicks, rand);
 		} else {
 			if (!gustTriggeredForCurrentDraw) {
 				gustTriggeredForCurrentDraw = true;
@@ -100,9 +101,10 @@ public final class BlossomVortexClientManager {
 			Vec3 right,
 			Vec3 up,
 			int usedTicks,
+			int requiredTicks,
 			RandomSource rand
 	) {
-		float progress = Math.min(1.0F, usedTicks / 20.0F);
+		float progress = Math.min(1.0F, (float) usedTicks / Math.max(1, requiredTicks));
 
 		if (activeCore == null) {
 			// 空弓：几片淡绿落叶轻盈拂过准星前方

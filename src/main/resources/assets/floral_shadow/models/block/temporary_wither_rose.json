@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "floral_shadow:block/temporary_wither_rose"
+  }
+}

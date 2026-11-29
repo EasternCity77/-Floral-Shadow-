@@ -61,8 +61,9 @@ public final class FloralReticleHud {
 			ItemStack bow = player.getUseItem();
 			float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
 			int usedTicks = bow.getUseDuration(player) - player.getUseItemRemainingTicks();
+			int requiredTicks = FallingBlossomBowItem.getRequiredChargeTicks(player.level(), player, bow);
 			float smoothTicks = Math.max(0.0F, usedTicks + partialTick);
-			float charge = Mth.clamp(smoothTicks / 20.0F, 0.0F, 1.0F);
+			float charge = Mth.clamp(smoothTicks / Math.max(1, requiredTicks), 0.0F, 1.0F);
 
 			lastChargeProgress = charge;
 			lastCoreType = FallingBlossomBowItem.getActiveCoreType(bow);

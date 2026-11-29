@@ -1,8 +1,10 @@
 package com.floralshadow.client;
 
 import com.floralshadow.FloralShadowMod;
+import com.floralshadow.client.gui.BlossomAltarScreen;
 import com.floralshadow.client.gui.BlossomPouchScreen;
 import com.floralshadow.client.gui.BowCoreScreen;
+import com.floralshadow.client.gui.FloralExtractorScreen;
 import com.floralshadow.client.gui.FloralReticleHud;
 import com.floralshadow.client.model.BlossomCoreSelectProperty;
 import com.floralshadow.client.model.BlossomPouchTintSource;
@@ -26,31 +28,37 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
 
 /**
- * 《花弓箭影》客户端入口（按键绑定、GUI 屏幕、实体渲染、模型属性/染色与粒子特效）。
+ * 《花弓箭影》客户端入口（全 M1 + M2 GUI、实体渲染、模型属性/染色、方块透明层、花瓣准星 HUD 与气流引擎）。
  */
 public class FloralShadowClient implements ClientModInitializer {
 	public static KeyMapping OPEN_BOW_CORE_KEY;
 
 	@Override
 	public void onInitializeClient() {
-		// 1. 注册容器 GUI 屏幕
+		// 1. 注册全部容器 GUI 屏幕
 		MenuScreens.register(ModMenus.BLOSSOM_POUCH, BlossomPouchScreen::new);
 		MenuScreens.register(ModMenus.BOW_CORE, BowCoreScreen::new);
+		MenuScreens.register(ModMenus.FLORAL_EXTRACTOR, FloralExtractorScreen::new);
+		MenuScreens.register(ModMenus.BLOSSOM_ALTAR, BlossomAltarScreen::new);
 
 		// 2. 注册实体渲染器
 		EntityRendererRegistry.register(ModEntities.BLOSSOM_ARROW, BlossomArrowRenderer::new);
+		EntityRendererRegistry.register(ModEntities.BLOSSOM_MIST, NoopRenderer::new);
+		EntityRendererRegistry.register(ModEntities.SUMMONED_MINION, ZombieRenderer::new);
 
-		// 3. 注册 26.3 分层动态模型属性与染色源（为 M3 3D 渲染保留同一状态契约）
+		// 3. 注册 26.3 分层动态模型属性与染色源（26.3 透明镂空方块层自动根据 PNG Alpha 识别）
 		SelectItemModelProperties.ID_MAPPER.put(FloralShadowMod.id("blossom_core"), BlossomCoreSelectProperty.TYPE);
 		ConditionalItemModelProperties.ID_MAPPER.put(FloralShadowMod.id("core_withered"), CoreWitheredProperty.MAP_CODEC);
 		ItemTintSources.ID_MAPPER.put(FloralShadowMod.id("bow_string"), BowStringTintSource.MAP_CODEC);
 		ItemTintSources.ID_MAPPER.put(FloralShadowMod.id("pouch_embroidery"), BlossomPouchTintSource.MAP_CODEC);
 
-		// 4. 注册快捷键（默认 G 键打开落芳弓核心插槽，可在按键设置中自定义修改）
+		// 5. 注册快捷键（默认 G 键打开落芳弓核心插槽）
 		KeyMapping.Category keyCategory = KeyMapping.Category.register(FloralShadowMod.id("main"));
 		OPEN_BOW_CORE_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.floral_shadow.open_bow_core",
@@ -67,11 +75,10 @@ public class FloralShadowClient implements ClientModInitializer {
 					ClientPlayNetworking.send(new OpenBowCoreGuiPayload());
 				}
 			}
-			// 驱动本地射手的「蓄力聚雾 → 满蓄气流物理吹散」实时粒子引擎
 			BlossomVortexClientManager.tick(client);
 		});
 
-		// 5. 注册客户端 S2C 特效广播接收器与花瓣光圈动态准星 HUD（紧贴原版准星之后渲染）
+		// 6. 注册客户端 S2C 特效广播与花瓣光圈动态准星 HUD
 		ModClientNetworking.initialize();
 		HudElementRegistry.attachElementAfter(
 				VanillaHudElements.CROSSHAIR,

@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "floral_shadow:bleeding",
-    "floral_shadow:blossom_arrow"
+    "floral_shadow:blossom_arrow",
+    "floral_shadow:sunburn",
+    "floral_shadow:orchid_purify"
   ]
 }

@@ -12,6 +12,7 @@ public final class ModTags {
 	public static final TagKey<Item> FLOWER_DUSTS = TagKey.create(Registries.ITEM, FloralShadowMod.id("flower_dusts"));
 	public static final TagKey<Item> BLOSSOM_CORES = TagKey.create(Registries.ITEM, FloralShadowMod.id("blossom_cores"));
 	public static final TagKey<Item> BLOSSOM_DEWS = TagKey.create(Registries.ITEM, FloralShadowMod.id("blossom_dews"));
+	public static final TagKey<Item> SPIRIT_FLOWERS = TagKey.create(Registries.ITEM, FloralShadowMod.id("spirit_flowers"));
 
 	private ModTags() {}
 }

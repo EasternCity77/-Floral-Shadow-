@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "active=false": { "model": "floral_shadow:block/blossom_altar" },
+    "active=true":  { "model": "floral_shadow:block/blossom_altar_active" }
+  }
+}

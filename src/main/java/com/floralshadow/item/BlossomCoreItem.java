@@ -137,7 +137,11 @@ public class BlossomCoreItem extends Item {
 					Component.translatable("tooltip.floral_shadow.redthorn_crit", critPct, kills)
 							.withStyle(ChatFormatting.LIGHT_PURPLE)
 			);
-			TooltipHelper.addWrapped(tooltipAdder, Component.translatable("tooltip.floral_shadow.redthorn_desc").withStyle(ChatFormatting.GRAY));
 		}
+		TooltipHelper.addWrapped(
+				tooltipAdder,
+				Component.translatable("tooltip.floral_shadow.core_desc." + this.coreType.getSerializedName())
+						.withStyle(ChatFormatting.GRAY)
+		);
 	}
 }

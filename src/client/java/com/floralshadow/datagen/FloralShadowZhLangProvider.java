@@ -1,5 +1,6 @@
 package com.floralshadow.datagen;
 
+import com.floralshadow.registry.ModBlocks;
 import com.floralshadow.registry.ModItems;
 import com.floralshadow.registry.ModMobEffects;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -9,7 +10,7 @@ import net.minecraft.core.HolderLookup;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * 简体中文（zh_cn）语言文件生成器。
+ * 简体中文（zh_cn）语言文件生成器（M1 + M2 全量翻译）。
  */
 public class FloralShadowZhLangProvider extends FabricLanguageProvider {
 	public FloralShadowZhLangProvider(
@@ -26,19 +27,40 @@ public class FloralShadowZhLangProvider extends FabricLanguageProvider {
 		builder.add("tag.item.floral_shadow.flower_dusts", "花尘");
 		builder.add("tag.item.floral_shadow.blossom_cores", "花神核心");
 		builder.add("tag.item.floral_shadow.blossom_dews", "花神凝露");
+		builder.add("tag.item.floral_shadow.spirit_flowers", "专属灵花");
 		builder.add("key.category.floral_shadow.main", "花弓箭影");
 		builder.add("key.floral_shadow.open_bow_core", "打开落芳弓核心插槽");
 
 		// 容器标题
 		builder.add("container.floral_shadow.blossom_pouch", "缀花囊");
 		builder.add("container.floral_shadow.bow_core", "落芳弓 · 花神核心槽");
+		builder.add("container.floral_shadow.floral_extractor", "萃花台");
+		builder.add("container.floral_shadow.blossom_altar", "花神祭坛");
 
-		// 武器与容器
+		// 方块
+		builder.add(ModBlocks.FLORAL_EXTRACTOR, "萃花台");
+		builder.add(ModBlocks.BLOSSOM_ALTAR, "花神石台");
+		builder.add(ModBlocks.TEMPORARY_WITHER_ROSE, "死亡之花");
+		builder.add(ModBlocks.TEMPORARY_SUNLIGHT_ORB, "圣光微粒");
+
+		// 武器、容器与仪式结晶
 		builder.add(ModItems.FALLING_BLOSSOM_BOW, "落芳弓");
 		builder.add(ModItems.BLOSSOM_POUCH, "缀花囊");
+		builder.add(ModItems.SPRING_BREATH_CRYSTAL, "春息结晶");
 
 		// 五大花神核心
 		builder.add(ModItems.REDTHORN_HEART, "红棘心");
+		builder.add(ModItems.SLUMBER_SEED, "眠花种");
+		builder.add(ModItems.ORCHID_SOUL, "幽兰魄");
+		builder.add(ModItems.SUN_EMBER, "逐阳烬");
+		builder.add(ModItems.WITHER_CURSE, "枯荣咒");
+
+		// 五种专属发光灵花
+		builder.add(ModItems.CRIMSON_ROSE, "赤棘玫瑰");
+		builder.add(ModItems.SLUMBER_POPPY, "紫梦眠花");
+		builder.add(ModItems.SPIRIT_ORCHID, "灵韵幽兰");
+		builder.add(ModItems.SOLAR_SUNFLOWER, "曜金阳葵");
+		builder.add(ModItems.WITHERED_ROSE, "噬魂枯玫");
 
 		// 五种花尘
 		builder.add(ModItems.REDTHORN_FLOWER_DUST, "红棘花尘");
@@ -54,7 +76,7 @@ public class FloralShadowZhLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.SUN_EMBER_BLOSSOM_DEW, "逐阳凝露");
 		builder.add(ModItems.WITHER_CURSE_BLOSSOM_DEW, "枯荣凝露");
 
-		// 短名称（供缀花囊 Tooltip 与提示消息拼接）
+		// 短名称
 		builder.add("core.floral_shadow.redthorn.dust_short", "红棘花尘");
 		builder.add("core.floral_shadow.slumber.dust_short", "眠花花尘");
 		builder.add("core.floral_shadow.orchid.dust_short", "幽兰花尘");
@@ -63,22 +85,39 @@ public class FloralShadowZhLangProvider extends FabricLanguageProvider {
 
 		// 状态效果与实体
 		builder.add(ModMobEffects.BLEEDING.value(), "流血");
+		builder.add(ModMobEffects.SLEEP.value(), "催眠");
+		builder.add(ModMobEffects.SLEEP_IMMUNITY.value(), "催眠免疫");
+		builder.add(ModMobEffects.CONFUSION.value(), "混乱");
+		builder.add(ModMobEffects.BOUNTY_MARK.value(), "赏金标记");
+		builder.add(ModMobEffects.SUNBURN.value(), "阳光灼烧");
 		builder.add("entity.floral_shadow.blossom_arrow", "落芳箭");
+		builder.add("entity.floral_shadow.blossom_mist", "眠花迷雾");
+		builder.add("entity.floral_shadow.summoned_minion", "枯荣小僵尸");
 
 		// 死亡播报
 		builder.add("death.attack.floral_shadow.bleeding", "%1$s 流血过多而亡");
 		builder.add("death.attack.floral_shadow.bleeding.player", "%1$s 因 %2$s 施加的红棘流血而亡");
 		builder.add("death.attack.floral_shadow.blossom_arrow", "%1$s 被落芳箭射杀");
 		builder.add("death.attack.floral_shadow.blossom_arrow.player", "%1$s 被 %2$s 的落芳箭射杀");
+		builder.add("death.attack.floral_shadow.sunburn", "%1$s 被炽烈阳光灼烧殆尽");
+		builder.add("death.attack.floral_shadow.sunburn.player", "%1$s 被 %2$s 的逐阳烬灼烧殆尽");
+		builder.add("death.attack.floral_shadow.orchid_purify", "%1$s 被幽兰灵光净化");
+		builder.add("death.attack.floral_shadow.orchid_purify.player", "%1$s 被 %2$s 的幽兰魄净化");
 
 		// Tooltip 说明
 		builder.add("tooltip.floral_shadow.flower_dust", "装入「缀花囊」后，落芳弓将自动汲取作为弹药");
 		builder.add("tooltip.floral_shadow.blossom_dew", "铁砧修复花神核心：每瓶消耗 %2$s 级经验恢复 %1$s 耐久（支持多瓶批量修复且免惩罚）");
+		builder.add("tooltip.floral_shadow.spirit_flower", "由「萃花台」淬炼而成的灵气花朵，可在花神祭坛配合春息结晶与催化物铸造花神核心");
+		builder.add("tooltip.floral_shadow.spring_breath_crystal", "凝聚春日生机的结晶，于繁花森林或向日葵平原的花神祭坛中诞生，用于铸造落芳弓与五大核心");
 		builder.add("tooltip.floral_shadow.core_durability", "核心耐久：%1$s / %2$s");
 		builder.add("tooltip.floral_shadow.core_withered", "⚠ 核心即将枯萎，建议及时使用凝露修复");
 		builder.add("tooltip.floral_shadow.core_depleted", "✖ 核心已凋零失效，请取出并在铁砧用对应凝露修复");
 		builder.add("tooltip.floral_shadow.redthorn_crit", "红棘暴击率：%1$s%% / 40%%（已击杀 %2$s）");
-		builder.add("tooltip.floral_shadow.redthorn_desc", "物理爆发 · 10秒流血(最高2层) · 满蓄3连分裂箭 · 击杀成长暴击");
+		builder.add("tooltip.floral_shadow.core_desc.redthorn", "物理爆发 · 10秒流血(最高2层) · 满蓄3连分裂箭 · 击杀成长暴击");
+		builder.add("tooltip.floral_shadow.core_desc.slumber", "控制扰乱 · 5秒催眠(带10秒免疫)转2秒混乱互殴 · 击中方块生成20秒减速迷雾");
+		builder.add("tooltip.floral_shadow.core_desc.orchid", "辅助治愈 · 命中友方免伤并治愈驱散，命中亡灵真伤 · 满蓄耗2尘群奶 · 敌方赏金落花");
+		builder.add("tooltip.floral_shadow.core_desc.sun_ember", "环境转化 · 阳光下10秒灼烧(亡灵+50%) · 白天拉弓+30%/夜晚-20% · 贴面生发光地衣与临时光球");
+		builder.add("tooltip.floral_shadow.core_desc.wither_curse", "黑暗诅咒 · 5秒凋零与临时凋零玫瑰 · 击杀召唤认主小僵尸(上限2) · 快捷栏吸引亡灵仇恨");
 		builder.add("tooltip.floral_shadow.bow_no_core", "花槽空置（消耗普通箭矢）");
 		builder.add("tooltip.floral_shadow.bow_socketed_core", "镶嵌核心：");
 		builder.add("tooltip.floral_shadow.status_active", "[激活]");
@@ -93,9 +132,16 @@ public class FloralShadowZhLangProvider extends FabricLanguageProvider {
 		builder.add("gui.floral_shadow.bow_core.empty", "请将花神核心放入中央花槽");
 		builder.add("gui.floral_shadow.bow_core.depleted", "核心已凋零，请取出后用凝露修复");
 		builder.add("gui.floral_shadow.bow_core.durability", "核心耐久：%1$s / %2$s");
+		builder.add("gui.floral_shadow.extractor.idle", "放入对应原版花 + 4 份花尘开始淬炼");
+		builder.add("gui.floral_shadow.extractor.progress", "灵花淬炼中：%1$s%%");
+		builder.add("gui.floral_shadow.altar.idle", "放入配方材料自动启动花神祭坛仪式");
+		builder.add("gui.floral_shadow.altar.channeling", "花神仪式共鸣中：%1$s%%");
+		builder.add("gui.floral_shadow.altar.biome_required", "需在「繁花森林」或「向日葵平原」合成结晶");
+		builder.add("gui.floral_shadow.altar.structure_broken", "周围 8 盆花结构不完整，仪式暂停");
 		builder.add("message.floral_shadow.missing_flower_dust", "缀花囊中缺少 %1$s！");
 		builder.add("message.floral_shadow.core_depleted_hint", "当前花神核心已耗尽，将按普通弓消耗箭矢（按 G 取出修复）");
 		builder.add("message.floral_shadow.core_just_depleted", "花神核心耐久已耗尽！请按 G 取出并使用对应凝露修复");
 		builder.add("message.floral_shadow.redthorn_crit_up", "红棘心杀意凝结：暴击率提升至 %1$s%%（累计击杀 %2$s）");
+		builder.add("message.floral_shadow.altar_incomplete", "花神祭坛结构不完整：周围 8 格还缺少 %1$s 盆种有花的花盆！");
 	}
 }

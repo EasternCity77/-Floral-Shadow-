@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "floral_shadow:block/floral_extractor_top",
+    "side": "floral_shadow:block/floral_extractor_side",
+    "bottom": "floral_shadow:block/floral_extractor_bottom"
+  }
+}

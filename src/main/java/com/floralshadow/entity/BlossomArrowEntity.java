@@ -2,23 +2,30 @@ package com.floralshadow.entity;
 
 import com.floralshadow.core.FlowerCoreType;
 import com.floralshadow.effect.BleedingMobEffect;
+import com.floralshadow.item.FallingBlossomBowItem;
 import com.floralshadow.network.BlossomEffectPayload;
 import com.floralshadow.network.ModNetworking;
+import com.floralshadow.registry.ModBlocks;
 import com.floralshadow.registry.ModDamageTypes;
 import com.floralshadow.registry.ModEntities;
 import com.floralshadow.registry.ModMobEffects;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustColorTransitionOptions;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,17 +33,29 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
 /**
- * 落芳弓专属花神箭矢实体：
- * - 同步核心类型与暴击状态，客户端实时渲染对应花尘拖尾与花瓣轨迹；
- * - 命中时使用绕过无敌帧的自定义 DamageType（floral_shadow:blossom_arrow），确保红棘心 3 支分裂箭贴脸/打 Boss 全部结算；
- * - 命中后通过 S2C 特效包广播花瓣爆裂与暴击特效。
+ * 落芳弓专属花神箭矢实体（全五大花神核心战斗效果）：
+ * - 红棘心：绕过无敌帧 3 分裂箭 + 10 秒可叠 2 层流血 + 暴击爆裂；
+ * - 眠花种：5 秒催眠（Boss 1 秒、10 秒免疫）→ 2 秒混乱 + 命中方块生成 20 秒减速迷雾弹；
+ * - 幽兰魄：命中友方拦截物理伤改为单体治愈与驱散（5 秒冷却）+ 亡灵真实伤害 + 敌方 30 秒赏金落花标记；
+ * - 逐阳烬：露天阳光下 10 秒阳光灼烧（亡灵 +50%）+ 命中特定方块贴面附着发光地衣 / 10% 临时圣光微粒（5 秒冷却）；
+ * - 枯荣咒：5 秒凋零 I + 脚下安全生成 5 秒不可破坏临时凋零玫瑰。
  */
 public class BlossomArrowEntity extends AbstractArrow {
 	private static final EntityDataAccessor<Integer> DATA_CORE_TYPE_ID =
@@ -44,7 +63,12 @@ public class BlossomArrowEntity extends AbstractArrow {
 	private static final EntityDataAccessor<Boolean> DATA_REDTHORN_CRIT =
 			SynchedEntityData.defineId(BlossomArrowEntity.class, EntityDataSerializers.BOOLEAN);
 
+	// 幽兰魄单体治疗 5 秒冷却（按目标 UUID）& 逐阳烬生境转化 5 秒冷却（按方块坐标）
+	private static final Map<UUID, Long> ORCHID_HEAL_COOLDOWN = new HashMap<>();
+	private static final Map<Long, Long> SUN_CONVERT_COOLDOWN = new HashMap<>();
+
 	private float computedDamage = 6.0F;
+	private float chargePower = 1.0F;
 	private boolean splitArrow = false;
 	private boolean flameEnhanced = false;
 	private int punchLevel = 0;
@@ -89,8 +113,9 @@ public class BlossomArrowEntity extends AbstractArrow {
 		setCritArrow(crit);
 	}
 
-	public void configureCombatStats(float damage, boolean splitArrow, boolean flame, int punchLevel) {
+	public void configureCombatStats(float damage, float chargePower, boolean splitArrow, boolean flame, int punchLevel) {
 		this.computedDamage = damage;
+		this.chargePower = chargePower;
 		this.splitArrow = splitArrow;
 		this.flameEnhanced = flame;
 		this.punchLevel = punchLevel;
@@ -99,17 +124,12 @@ public class BlossomArrowEntity extends AbstractArrow {
 		}
 	}
 
-	public boolean isSplitArrow() {
-		return this.splitArrow;
-	}
-
 	@Override
 	public void tick() {
 		super.tick();
 		if (this.level().isClientSide() && !this.isInGround()) {
 			spawnClientFlightTrail();
 		} else if (!this.level().isClientSide() && this.isInGround() && this.tickCount > 60) {
-			// 花尘凝聚的箭矢落地 3 秒后自动化尘消散，避免堆积实体
 			this.discard();
 		}
 	}
@@ -118,12 +138,9 @@ public class BlossomArrowEntity extends AbstractArrow {
 		FlowerCoreType type = getCoreType();
 		boolean crit = isRedthornCrit();
 
-		// 沿上一帧位置 (xo, yo, zo) 到当前位置高密度线性插值，并加入螺旋漂移形成丝带状花尘拖尾
 		double dx = this.getX() - this.xo;
 		double dy = this.getY() - this.yo;
 		double dz = this.getZ() - this.zo;
-
-		// 首帧 xo 可能尚未拉开距离，兜底使用速度矢量反向铺设起手尾迹
 		if (dx * dx + dy * dy + dz * dz < 1.0E-4) {
 			Vec3 vel = this.getDeltaMovement();
 			dx = vel.x;
@@ -161,17 +178,17 @@ public class BlossomArrowEntity extends AbstractArrow {
 			}
 		}
 
-		// 暴击箭矢附带明亮的星芒尾羽粒子
-		if (crit) {
+		if (crit || type == FlowerCoreType.SUN_EMBER) {
 			this.level().addParticle(
 					ParticleTypes.END_ROD,
-					this.getX(),
-					this.getY(),
-					this.getZ(),
-					(this.random.nextDouble() - 0.5) * 0.05,
-					(this.random.nextDouble() - 0.5) * 0.05,
-					(this.random.nextDouble() - 0.5) * 0.05
+					this.getX(), this.getY(), this.getZ(),
+					(this.random.nextDouble() - 0.5) * 0.04,
+					(this.random.nextDouble() - 0.5) * 0.04,
+					(this.random.nextDouble() - 0.5) * 0.04
 			);
+		}
+		if (type == FlowerCoreType.WITHER_CURSE && this.tickCount % 2 == 0) {
+			this.level().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY(), this.getZ(), 0.0, 0.01, 0.0);
 		}
 	}
 
@@ -183,16 +200,27 @@ public class BlossomArrowEntity extends AbstractArrow {
 		if (!(this.level() instanceof ServerLevel serverLevel)) {
 			return;
 		}
-
 		if (target == owner && this.tickCount < 5) {
 			return;
 		}
 
 		FlowerCoreType coreType = getCoreType();
-		float finalDamage = Math.max(1.0F, this.computedDamage);
 
-		// 使用绕过无敌帧冷却的自定义弹射物伤害，确保红棘心 3 支分裂箭全部命中结算
-		DamageSource source = serverLevel.damageSources().source(ModDamageTypes.BLOSSOM_ARROW, this, owner != null ? owner : this);
+		// 幽兰魄友方保护：拦截并完全跳过物理箭矢伤害与击退，转为治疗 + 驱散负面状态！
+		if (coreType == FlowerCoreType.ORCHID
+				&& target instanceof LivingEntity livingTarget
+				&& FallingBlossomBowItem.isAlly(owner, livingTarget)) {
+			handleOrchidAllyHeal(serverLevel, livingTarget, result.getLocation());
+			this.discard();
+			return;
+		}
+
+		float finalDamage = Math.max(1.0F, this.computedDamage);
+		DamageSource source = serverLevel.damageSources().source(
+				ModDamageTypes.BLOSSOM_ARROW,
+				this,
+				owner != null ? owner : this
+		);
 
 		if (this.flameEnhanced) {
 			target.igniteForSeconds(5.0F);
@@ -201,7 +229,6 @@ public class BlossomArrowEntity extends AbstractArrow {
 		boolean hurt = target.hurtServer(serverLevel, source, finalDamage);
 		if (hurt) {
 			if (target instanceof LivingEntity livingTarget) {
-				// 冲击附魔击退
 				if (this.punchLevel > 0) {
 					Vec3 horiz = this.getDeltaMovement().multiply(1.0, 0.0, 1.0);
 					if (horiz.lengthSqr() > 1.0E-5) {
@@ -210,15 +237,10 @@ public class BlossomArrowEntity extends AbstractArrow {
 					}
 				}
 
-				// 应用红棘心流血（10 秒，最高叠加 2 层）
-				if (coreType == FlowerCoreType.REDTHORN) {
-					applyRedthornBleeding(serverLevel, livingTarget, owner);
-				}
-
+				applyCoreEntityHitEffect(serverLevel, coreType, livingTarget, owner);
 				this.doPostHurtEffects(livingTarget);
 			}
 
-			// 广播命中/暴击红花瓣爆裂特效
 			BlossomEffectPayload.EffectKind effectKind = isRedthornCrit()
 					? BlossomEffectPayload.EffectKind.ARROW_CRIT_HIT
 					: BlossomEffectPayload.EffectKind.ARROW_HIT;
@@ -234,27 +256,138 @@ public class BlossomArrowEntity extends AbstractArrow {
 		this.discard();
 	}
 
-	private void applyRedthornBleeding(ServerLevel level, LivingEntity target, Entity owner) {
-		MobEffectInstance existing = target.getEffect(ModMobEffects.BLEEDING);
-		// 最高叠加 2 层（amplifier 0 = 1 层，amplifier 1 = 2 层）
-		int nextAmplifier = existing == null ? 0 : Math.min(1, existing.getAmplifier() + 1);
-		target.addEffect(new MobEffectInstance(ModMobEffects.BLEEDING, 200, nextAmplifier, false, true, true), owner);
+	private void handleOrchidAllyHeal(ServerLevel level, LivingEntity ally, Vec3 hitPos) {
+		long now = level.getGameTime();
+		long readyAt = ORCHID_HEAL_COOLDOWN.getOrDefault(ally.getUUID(), 0L);
+		if (now >= readyAt) {
+			ORCHID_HEAL_COOLDOWN.put(ally.getUUID(), now + 100L); // 5 秒冷却
+			float healAmount = Math.max(1.0F, 5.0F * this.chargePower);
+			ally.heal(healAmount);
 
-		if (owner != null) {
-			BleedingMobEffect.recordAttacker(target, owner.getUUID(), level.getGameTime());
+			// 驱散全部负面状态
+			List<MobEffectInstance> active = new ArrayList<>(ally.getActiveEffects());
+			for (MobEffectInstance inst : active) {
+				if (inst.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+					ally.removeEffect(inst.getEffect());
+				}
+			}
+
+			this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.1F, 1.4F);
+			ModNetworking.broadcastEffect(level, BlossomEffectPayload.EffectKind.ARROW_HIT, FlowerCoreType.ORCHID, hitPos);
+		} else {
+			this.playSound(SoundEvents.AMETHYST_BLOCK_STEP, 0.6F, 1.2F);
+		}
+	}
+
+	private void applyCoreEntityHitEffect(ServerLevel level, FlowerCoreType coreType, LivingEntity target, Entity owner) {
+		boolean isBoss = target.is(ConventionalEntityTypeTags.BOSSES);
+		switch (coreType) {
+			case REDTHORN -> {
+				MobEffectInstance existing = target.getEffect(ModMobEffects.BLEEDING);
+				int nextAmp = existing == null ? 0 : Math.min(1, existing.getAmplifier() + 1);
+				target.addEffect(new MobEffectInstance(ModMobEffects.BLEEDING, 200, nextAmp, false, true, true), owner);
+				if (owner != null) {
+					BleedingMobEffect.recordAttacker(target, owner.getUUID(), level.getGameTime());
+				}
+			}
+			case SLUMBER -> {
+				if (!target.hasEffect(ModMobEffects.SLEEP_IMMUNITY)) {
+					int sleepTicks = isBoss ? 20 : 100; // Boss 1 秒打断，普通生物 5 秒催眠
+					target.addEffect(new MobEffectInstance(ModMobEffects.SLEEP, sleepTicks, 0, false, true, true), owner);
+					// 催眠期 + 10 秒免疫期
+					target.addEffect(new MobEffectInstance(ModMobEffects.SLEEP_IMMUNITY, sleepTicks + 200, 0, false, false, true), owner);
+				}
+			}
+			case ORCHID -> {
+				// 命中亡灵造成等量真实伤害（至多 5 点）
+				if (target.is(EntityTypeTags.UNDEAD)) {
+					float purifyDmg = Math.max(1.0F, 5.0F * this.chargePower);
+					DamageSource purify = level.damageSources().source(ModDamageTypes.ORCHID_PURIFY, this, owner != null ? owner : this);
+					target.hurtServer(level, purify, purifyDmg);
+				}
+				// 敌方施加 30 秒赏金标记（Boss 免疫）
+				if (!isBoss) {
+					target.addEffect(new MobEffectInstance(ModMobEffects.BOUNTY_MARK, 600, 0, false, true, true), owner);
+				}
+			}
+			case SUN_EMBER -> {
+				// 阳光下（露天且天空光照 > 12）附加 10 秒阳光灼烧
+				if (FallingBlossomBowItem.isInSunlight(level, target.blockPosition())) {
+					target.addEffect(new MobEffectInstance(ModMobEffects.SUNBURN, 200, 0, false, true, true), owner);
+				}
+			}
+			case WITHER_CURSE -> {
+				// 5 秒凋零 I（Boss 减半 2.5 秒）
+				int witherTicks = isBoss ? 50 : 100;
+				target.addEffect(new MobEffectInstance(MobEffects.WITHER, witherTicks, 0, false, true, true), owner);
+
+				// 死亡之花：仅在目标脚下为空气或可替换杂草时生成 5 秒不可破坏临时凋零玫瑰（防拆红石/箱子）
+				BlockPos feetPos = target.blockPosition();
+				BlockState feetState = level.getBlockState(feetPos);
+				if (feetState.isAir() || feetState.is(Blocks.SHORT_GRASS) || feetState.is(Blocks.TALL_GRASS)) {
+					level.setBlock(feetPos, ModBlocks.TEMPORARY_WITHER_ROSE.defaultBlockState(), 3);
+				}
+			}
 		}
 	}
 
 	@Override
 	protected void onHitBlock(BlockHitResult result) {
 		super.onHitBlock(result);
-		if (this.level() instanceof ServerLevel serverLevel) {
-			ModNetworking.broadcastEffect(
-					serverLevel,
-					BlossomEffectPayload.EffectKind.ARROW_HIT,
-					getCoreType(),
-					result.getLocation()
-			);
+		if (!(this.level() instanceof ServerLevel serverLevel)) {
+			return;
+		}
+		FlowerCoreType coreType = getCoreType();
+
+		// 眠花种命中方块：生成半径 3 格、持续 20 秒的紫色减速迷雾弹
+		if (coreType == FlowerCoreType.SLUMBER) {
+			Vec3 loc = result.getLocation();
+			UUID ownerId = this.getOwner() != null ? this.getOwner().getUUID() : null;
+			BlossomMistCloudEntity mist = new BlossomMistCloudEntity(serverLevel, loc.x, loc.y, loc.z, ownerId);
+			serverLevel.addFreshEntity(mist);
+			this.playSound(SoundEvents.SPLASH_POTION_BREAK, 0.85F, 1.15F);
+			this.discard();
+		} else if (coreType == FlowerCoreType.SUN_EMBER) {
+			// 逐阳烬「生境转化（防拆家版）」：命中石头/花岗岩/泥土/草方块时，在相邻空气表面附着发光地衣或 10% 临时圣光微粒
+			handleSunEmberHabitatConvert(serverLevel, result);
+		}
+
+		ModNetworking.broadcastEffect(serverLevel, BlossomEffectPayload.EffectKind.ARROW_HIT, coreType, result.getLocation());
+	}
+
+	private void handleSunEmberHabitatConvert(ServerLevel level, BlockHitResult result) {
+		BlockPos hitPos = result.getBlockPos();
+		BlockState hitState = level.getBlockState(hitPos);
+		if (!hitState.is(Blocks.STONE)
+				&& !hitState.is(Blocks.GRANITE)
+				&& !hitState.is(Blocks.DIRT)
+				&& !hitState.is(Blocks.GRASS_BLOCK)) {
+			return;
+		}
+
+		long posKey = hitPos.asLong();
+		long now = level.getGameTime();
+		if (now < SUN_CONVERT_COOLDOWN.getOrDefault(posKey, 0L)) {
+			return;
+		}
+		SUN_CONVERT_COOLDOWN.put(posKey, now + 100L); // 同位置 5 秒冷却
+
+		Direction hitFace = result.getDirection();
+		BlockPos attachPos = hitPos.relative(hitFace);
+		BlockState attachState = level.getBlockState(attachPos);
+
+		// 10% 概率在相邻空气生成 30 秒临时圣光微粒（照明且不拆家、不刷萤石）
+		if (attachState.isAir() && level.getRandom().nextFloat() < 0.10F) {
+			level.setBlock(attachPos, ModBlocks.TEMPORARY_SUNLIGHT_ORB.defaultBlockState(), 3);
+			return;
+		}
+
+		// 90% 概率在相邻空气面附着生长发光地衣（若已有发光地衣则叠加该面）
+		BooleanProperty faceProp = MultifaceBlock.getFaceProperty(hitFace.getOpposite());
+		if (attachState.isAir()) {
+			level.setBlock(attachPos, Blocks.GLOW_LICHEN.defaultBlockState().setValue(faceProp, true), 3);
+		} else if (attachState.is(Blocks.GLOW_LICHEN) && !attachState.getValue(faceProp)) {
+			level.setBlock(attachPos, attachState.setValue(faceProp, true), 3);
 		}
 	}
 
@@ -269,6 +402,7 @@ public class BlossomArrowEntity extends AbstractArrow {
 		output.putInt("CoreType", getCoreType().id());
 		output.putBoolean("RedthornCrit", isRedthornCrit());
 		output.putFloat("ComputedDamage", this.computedDamage);
+		output.putFloat("ChargePower", this.chargePower);
 		output.putBoolean("SplitArrow", this.splitArrow);
 		output.putBoolean("FlameEnhanced", this.flameEnhanced);
 		output.putInt("PunchLevel", this.punchLevel);
@@ -280,14 +414,12 @@ public class BlossomArrowEntity extends AbstractArrow {
 		setCoreType(FlowerCoreType.BY_ID.apply(input.getIntOr("CoreType", FlowerCoreType.REDTHORN.id())));
 		setRedthornCrit(input.getBooleanOr("RedthornCrit", false));
 		this.computedDamage = input.getFloatOr("ComputedDamage", 6.0F);
+		this.chargePower = input.getFloatOr("ChargePower", 1.0F);
 		this.splitArrow = input.getBooleanOr("SplitArrow", false);
 		this.flameEnhanced = input.getBooleanOr("FlameEnhanced", false);
 		this.punchLevel = input.getIntOr("PunchLevel", 0);
 	}
 
-	/**
-	 * 以偏航角增量发射（用于红棘心满蓄 3 支扇形分裂箭）。
-	 */
 	public void shootWithYawOffset(LivingEntity shooter, float yawOffsetDeg, float speed, float inaccuracy) {
 		float pitch = shooter.getXRot();
 		float yaw = shooter.getYRot() + yawOffsetDeg;
