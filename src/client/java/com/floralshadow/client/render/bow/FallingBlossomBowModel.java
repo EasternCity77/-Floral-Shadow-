@@ -573,12 +573,11 @@ public final class FallingBlossomBowModel extends Model<BowRenderState> {
 	}
 
 	private static CubeListBuilder beveledLimbCubes(float widthX, float lenY, float depthZ, boolean upward) {
-		float yStart = upward ? -0.12F : -(lenY - 0.12F);
-		float ringY = upward ? (lenY - 0.52F) : -(lenY - 0.16F);
+		float yStart = upward ? -0.14F : -(lenY - 0.14F);
+		// 彻底移除多余的凸起接头方箍，让 5 段十字八角流线弓臂浑然一体、光滑高级！
 		return CubeListBuilder.create()
-				.texOffs(0, 0).addBox(-widthX * 0.5F, yStart, -depthZ * 0.36F, widthX, lenY, depthZ * 0.72F)
-				.texOffs(0, 4).addBox(-widthX * 0.34F, yStart, -depthZ * 0.5F, widthX * 0.68F, lenY, depthZ)
-				.texOffs(32, 0).addBox(-widthX * 0.56F, ringY, -depthZ * 0.54F, widthX * 1.12F, 0.38F, depthZ * 1.08F);
+				.texOffs(0, 0).addBox(-widthX * 0.5F, yStart, -depthZ * 0.36F, widthX, lenY + 0.08F, depthZ * 0.72F)
+				.texOffs(0, 4).addBox(-widthX * 0.34F, yStart, -depthZ * 0.5F, widthX * 0.68F, lenY + 0.08F, depthZ);
 	}
 
 	private static void addEmptyUpperVine(PartDefinition parent, String name, float y, float zLeaf, float zSign) {
@@ -605,7 +604,7 @@ public final class FallingBlossomBowModel extends Model<BowRenderState> {
 		);
 	}
 
-	// 🌹 红棘心全新弓臂：紧贴弓弧的鎏金流线剑脊护甲 + 精致 3D 迷你立体小玫瑰花簇与贴脊绿叶（零竖刺！）
+	// 🌹 红棘心精修弓臂：彻底去掉丑黄方箍！改为光滑暗绯弓背 + 极细亮金流线脊线 + 饱满 3D 迷你血玫瑰与翠绿卷叶！
 	private static void addRedthornLimbArmorAndBud(
 			PartDefinition parent, String name, boolean upward, float segLen, float wX, float dZ, boolean withMiniRose, float zSide
 	) {
@@ -614,35 +613,34 @@ public final class FallingBlossomBowModel extends Model<BowRenderState> {
 		float midY = upward ? segLen * 0.52F : -segLen * 0.52F;
 		float s = upward ? 1.0F : -1.0F;
 
-		// 1. 顺着弓弧紧贴外脊包裹的流线鎏金剑脊护甲条 + 金属侧压边
-		g.addOrReplaceChild("gold_spine",
+		// 1. 仅在弓背外侧铺设一道极纤细的亮金嵌边脊线 + 深红内脊（绝不再一圈圈套粗黄环！）
+		g.addOrReplaceChild("crimson_spine",
 				CubeListBuilder.create()
-						.texOffs(32, 0).addBox(-wX * 0.58F, yStart, -dZ * 0.34F, 0.38F, segLen + 0.18F, dZ * 0.68F)
-						.texOffs(32, 0).addBox(-wX * 0.54F, midY - 0.22F, -dZ * 0.56F, wX * 1.08F, 0.44F, dZ * 1.12F),
+						.texOffs(96, 0).addBox(-wX * 0.55F, yStart, -0.22F, 0.24F, segLen + 0.16F, 0.44F)
+						.texOffs(32, 0).addBox(-wX * 0.58F, yStart + 0.15F, -0.10F, 0.14F, segLen - 0.10F, 0.20F),
 				PartPose.ZERO
 		);
 
-		// 2. 错落盛开的 3D 迷你立体血玫瑰花蕾 + 紧贴弓身的翠绿玫瑰小叶！
+		// 2. 面向第一人称与两侧清晰可见的精致 3D 立体小血玫瑰簇 + 紧贴弓身的翠绿玫瑰小叶！
 		if (withMiniRose) {
-			float budX = -wX * 0.60F - 0.15F;
-			float budZ = zSide * (dZ * 0.38F);
+			float budX = -wX * 0.42F;
+			float budZ = zSide * (dZ * 0.52F + 0.12F);
 			PartDefinition rose = g.addOrReplaceChild("mini_rose",
 					CubeListBuilder.create()
-							// 紧贴弓身的绿叶托
-							.texOffs(64, 0).addBox(-0.18F, -0.78F, -0.68F, 0.24F, 1.56F, 1.36F)
-							// 立体双层小血玫瑰花蕾（深红底瓣 + 亮粉花芯）
-							.texOffs(96, 0).addBox(-0.78F, -0.56F, -0.56F, 0.68F, 1.12F, 1.12F)
-							.texOffs(0, 32).addBox(-1.02F, -0.34F, -0.34F, 0.42F, 0.68F, 0.68F),
-					PartPose.offsetAndRotation(budX, midY, budZ, 0.0F, -zSide * 0.35F, s * 0.14F)
+							// 立体 3D 小血玫瑰花托 + 双层娇艳玫瑰花瓣（正对侧面与斜前清晰可见！）
+							.texOffs(64, 0).addBox(-0.55F, -0.68F, -0.18F, 1.10F, 1.36F, 0.36F)
+							.texOffs(96, 0).addBox(-0.62F, -0.62F, zSide > 0 ? 0.08F : -0.76F, 1.24F, 1.24F, 0.68F)
+							.texOffs(0, 32).addBox(-0.38F, -0.38F, zSide > 0 ? 0.56F : -0.96F, 0.76F, 0.76F, 0.40F),
+					PartPose.offsetAndRotation(budX, midY, budZ, 0.0F, zSide * 0.22F, s * 0.12F)
 			);
-			// 两片贴脊舒展的小玫瑰绿叶（平贴弓弧，绝不突兀竖刺）
+			// 两片优雅贴弓舒展的翠绿玫瑰叶
 			rose.addOrReplaceChild("leaf_a",
-					CubeListBuilder.create().texOffs(64, 0).addBox(-0.12F, 0.45F, -0.38F, 0.18F, 1.10F, 0.76F),
-					PartPose.rotation(0.28F, 0.0F, 0.0F)
+					CubeListBuilder.create().texOffs(64, 0).addBox(-0.42F, 0.55F, -0.12F, 0.84F, 1.35F, 0.22F),
+					PartPose.rotation(0.0F, 0.0F, 0.32F)
 			);
 			rose.addOrReplaceChild("leaf_b",
-					CubeListBuilder.create().texOffs(64, 0).addBox(-0.12F, -1.55F, -0.38F, 0.18F, 1.10F, 0.76F),
-					PartPose.rotation(-0.28F, 0.0F, 0.0F)
+					CubeListBuilder.create().texOffs(64, 0).addBox(-0.42F, -1.90F, -0.12F, 0.84F, 1.35F, 0.22F),
+					PartPose.rotation(0.0F, 0.0F, -0.32F)
 			);
 		}
 	}
@@ -671,7 +669,7 @@ public final class FallingBlossomBowModel extends Model<BowRenderState> {
 		);
 	}
 
-	// 🌻 逐阳烬全新弓臂：紧贴弓弧的双轨鎏金光学导轨槽 + 悬浮聚焦白金棱镜片（零竖刺，硬核太阳圣器！）
+	// 🌻 逐阳烬华丽圣器弓臂：双侧圣白金浮雕能量槽 + 发光白金太阳铭文镶板 + 悬浮聚焦棱镜（第一人称侧面一眼惊艳！）
 	private static void addSunOpticalRail(
 			PartDefinition parent, String name, boolean upward, float segLen, float wX, float dZ, boolean withPrism
 	) {
@@ -679,23 +677,30 @@ public final class FallingBlossomBowModel extends Model<BowRenderState> {
 		float yStart = upward ? 0.0F : -segLen;
 		float midY = upward ? segLen * 0.50F : -segLen * 0.50F;
 
-		// 紧贴弓背外弧的双轨平行鎏金导轨 + 中央炽白能量凹槽！
-		g.addOrReplaceChild("rail_track",
+		// 1. 弓臂左右两侧面（第一人称正视可见！）镶嵌璀璨鎏金压条 + 炽白太阳能量条 + 棱形日芒浮雕宝石！
+		g.addOrReplaceChild("side_inlay",
 				CubeListBuilder.create()
-						.texOffs(32, 0).addBox(-wX * 0.58F, yStart, dZ * 0.20F, 0.34F, segLen + 0.15F, 0.30F)
-						.texOffs(32, 0).addBox(-wX * 0.58F, yStart, -dZ * 0.20F - 0.30F, 0.34F, segLen + 0.15F, 0.30F)
-						.texOffs(64, 32).addBox(-wX * 0.53F, yStart + 0.15F, -0.14F, 0.22F, segLen - 0.15F, 0.28F),
+						// 弓背发光炽金轨道
+						.texOffs(32, 0).addBox(-wX * 0.58F, yStart, dZ * 0.18F, 0.34F, segLen + 0.15F, 0.30F)
+						.texOffs(32, 0).addBox(-wX * 0.58F, yStart, -dZ * 0.18F - 0.30F, 0.34F, segLen + 0.15F, 0.30F)
+						.texOffs(64, 32).addBox(-wX * 0.54F, yStart + 0.10F, -0.18F, 0.24F, segLen - 0.10F, 0.36F)
+						// 左右两侧清晰可见的炽白金太阳光脉导槽（彻底告别素色暗棕木棍！）
+						.texOffs(64, 32).addBox(-0.24F, yStart + 0.15F, dZ * 0.46F, 0.48F, segLen - 0.25F, 0.18F)
+						.texOffs(64, 32).addBox(-0.24F, yStart + 0.15F, -dZ * 0.46F - 0.18F, 0.48F, segLen - 0.25F, 0.18F)
+						// 侧面鎏金菱形日徽浮雕框
+						.texOffs(32, 0).addBox(-0.45F, midY - 0.42F, dZ * 0.48F, 0.90F, 0.84F, 0.24F)
+						.texOffs(32, 0).addBox(-0.45F, midY - 0.42F, -dZ * 0.48F - 0.24F, 0.90F, 0.84F, 0.24F),
 				PartPose.ZERO
 		);
 
-		// 脱离导轨微浮的斜切白金聚焦光学棱镜片（拉弓时向焦距平移贴紧！）
+		// 2. 悬浮聚焦白金光学棱镜片（加宽配鎏金镜框，清晰锐利！）
 		if (withPrism) {
 			g.addOrReplaceChild("prism",
 					CubeListBuilder.create()
-							.texOffs(0, 32).addBox(-0.22F, -0.82F, -0.46F, 0.32F, 1.64F, 0.92F)
-							.texOffs(32, 0).addBox(-0.14F, -0.96F, -0.54F, 0.20F, 0.28F, 1.08F)
-							.texOffs(32, 0).addBox(-0.14F, 0.68F, -0.54F, 0.20F, 0.28F, 1.08F),
-					PartPose.offset(-wX * 0.58F - 0.52F, midY, 0.0F)
+							.texOffs(64, 32).addBox(-0.24F, -0.92F, -0.62F, 0.36F, 1.84F, 1.24F)
+							.texOffs(32, 0).addBox(-0.16F, -1.08F, -0.72F, 0.22F, 0.30F, 1.44F)
+							.texOffs(32, 0).addBox(-0.16F, 0.78F, -0.72F, 0.22F, 0.30F, 1.44F),
+					PartPose.offset(-wX * 0.58F - 0.56F, midY, 0.0F)
 			);
 		}
 	}

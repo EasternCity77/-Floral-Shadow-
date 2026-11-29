@@ -642,16 +642,21 @@ public final class BlossomCoreFlowerModels {
 	}
 
 	// ==========================================================================
-	// 4B. 🌻 逐阳烬半透明日核光轮层：炽白自发光太阳核心 + 白天露天/满蓄光环
+	// 4B. 🌻 逐阳烬半透明日核光轮 & 烈阳羽翼层：炽白太阳核心 + 白天耀斑光轮 + 弓臂两侧层叠烈阳金焰羽翼！
 	// ==========================================================================
 	public static final class SunEmberCoronaGlowModel extends Model<BowRenderState> {
 		private final ModelPart solarCore;
 		private final ModelPart haloRing;
+		private final ModelPart[] flareWings = new ModelPart[4];
 
 		public SunEmberCoronaGlowModel(ModelPart root) {
 			super(root, RenderTypes::entityTranslucent);
 			this.solarCore = root.getChild("solar_core");
 			this.haloRing = root.getChild("halo_ring");
+			this.flareWings[0] = root.getChild("flare_u_l");
+			this.flareWings[1] = root.getChild("flare_u_r");
+			this.flareWings[2] = root.getChild("flare_l_l");
+			this.flareWings[3] = root.getChild("flare_l_r");
 		}
 
 		public static LayerDefinition createLayerDefinition() {
@@ -661,8 +666,8 @@ public final class BlossomCoreFlowerModels {
 			// 炽白八面太阳核球
 			root.addOrReplaceChild("solar_core",
 					CubeListBuilder.create()
-							.texOffs(64, 32).addBox(-0.72F, -0.72F, -0.72F, 1.44F, 1.44F, 1.44F),
-					PartPose.offset(-3.75F, 0.0F, 0.0F)
+							.texOffs(64, 32).addBox(-0.78F, -0.78F, -0.78F, 1.56F, 1.56F, 1.56F),
+					PartPose.offset(-3.78F, 0.0F, 0.0F)
 			);
 
 			// 轻盈半透明白金光环
@@ -676,7 +681,33 @@ public final class BlossomCoreFlowerModels {
 				);
 			}
 
+			// 沿弓臂两侧向后斜掠燃烧的 4 组「层叠半透明烈阳金焰光翼」（第一人称正面清晰壮观，彻底告别单调素净！）
+			buildSolarFlareWing(root, "flare_u_l", true, true);
+			buildSolarFlareWing(root, "flare_u_r", true, false);
+			buildSolarFlareWing(root, "flare_l_l", false, true);
+			buildSolarFlareWing(root, "flare_l_r", false, false);
+
 			return LayerDefinition.create(mesh, 128, 128);
+		}
+
+		private static void buildSolarFlareWing(PartDefinition root, String name, boolean upper, boolean left) {
+			float sy = upper ? 1.0F : -1.0F;
+			float sz = left ? 1.0F : -1.0F;
+			// 阶梯层叠的 3 片锐利炽金太阳火羽，紧顺弓臂外弧斜掠展翼！
+			PartDefinition g = root.addOrReplaceChild(name,
+					CubeListBuilder.create()
+							// 内层宽羽
+							.texOffs(64, 32).addBox(-2.10F, upper ? 0.0F : -3.40F, -0.09F, 2.10F, 3.40F, 0.18F)
+							// 中层长羽
+							.texOffs(64, 32).addBox(-3.15F, upper ? 1.65F : -4.85F, -0.07F, 1.85F, 3.20F, 0.14F)
+							// 外梢炽白耀尖羽
+							.texOffs(64, 32).addBox(-3.95F, upper ? 3.55F : -6.15F, -0.06F, 1.35F, 2.60F, 0.12F),
+					PartPose.offsetAndRotation(-0.85F, sy * 3.60F, sz * 0.92F, 0.0F, -sz * 0.28F, -sy * 0.18F)
+			);
+			g.addOrReplaceChild("inner_spark",
+					CubeListBuilder.create().texOffs(64, 32).addBox(-1.45F, upper ? 0.70F : -2.55F, -0.11F, 1.45F, 1.85F, 0.22F),
+					PartPose.ZERO
+			);
 		}
 
 		@Override
@@ -685,6 +716,7 @@ public final class BlossomCoreFlowerModels {
 			if (state.withered() || state.depleted()) {
 				this.solarCore.visible = false;
 				this.haloRing.visible = false;
+				for (ModelPart w : this.flareWings) w.visible = false;
 				return;
 			}
 			this.solarCore.visible = true;
@@ -692,20 +724,33 @@ public final class BlossomCoreFlowerModels {
 			float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
 			float ease = pull * pull * (3.0F - 2.0F * pull);
 
-			this.solarCore.x = -3.75F - ease * 0.45F;
+			this.solarCore.x = -3.78F - ease * 0.45F;
 			this.solarCore.xRot = state.animTimeSec() * (dayMode ? 3.0F : 0.9F);
 			this.solarCore.yRot = state.animTimeSec() * (dayMode ? 2.1F : 0.6F);
-			float coreScale = (dayMode ? 0.95F : 0.65F) + ease * 0.48F;
+			float coreScale = (dayMode ? 1.02F : 0.70F) + ease * 0.48F;
 			this.solarCore.xScale = coreScale;
 			this.solarCore.yScale = coreScale;
 			this.solarCore.zScale = coreScale;
 
-			// 白天露天常显炽白光环；夜晚仅在蓄力中后段柔和亮起
-			this.haloRing.visible = dayMode || pull > 0.35F;
+			this.haloRing.visible = dayMode || pull > 0.30F;
 			this.haloRing.xRot = state.animTimeSec() * (dayMode ? 2.6F : 0.9F);
-			float hScale = 0.85F + ease * 0.42F;
+			float hScale = 0.88F + ease * 0.42F;
 			this.haloRing.yScale = hScale;
 			this.haloRing.zScale = hScale;
+
+			// 层叠烈阳金焰光翼：白天露天绚烂舒展微颤，蓄力更加盛大耀眼；夜晚则收敛小巧微光！
+			float flicker = Mth.sin(state.animTimeSec() * (dayMode ? 7.5F : 2.2F)) * 0.06F;
+			float wingScale = (dayMode ? 1.00F : 0.62F) + ease * 0.24F + flicker * 0.5F;
+			float wingSpread = (dayMode ? 0.34F : 0.18F) + ease * 0.26F + flicker;
+			for (int i = 0; i < 4; i++) {
+				ModelPart w = this.flareWings[i];
+				w.visible = true;
+				boolean isLeft = (i % 2 == 0);
+				w.yRot = isLeft ? -wingSpread : wingSpread;
+				w.xScale = wingScale;
+				w.yScale = wingScale;
+				w.zScale = wingScale;
+			}
 		}
 	}
 
