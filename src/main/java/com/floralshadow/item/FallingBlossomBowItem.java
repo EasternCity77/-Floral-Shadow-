@@ -219,10 +219,38 @@ public class FallingBlossomBowItem extends BowItem {
 		if (!level.isClientSide() && usedTicks == requiredTicks && level instanceof ServerLevel serverLevel) {
 			Player excludeShooter = entity instanceof Player p ? p : null;
 			if (activeCore != null) {
-				serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
-						SoundEvents.WIND_CHARGE_THROW, SoundSource.PLAYERS, 0.9F, 1.35F);
-				serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
-						SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.4F, 1.25F);
+				switch (activeCore) {
+					case REDTHORN -> {
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.WIND_CHARGE_THROW, SoundSource.PLAYERS, 0.9F, 1.35F);
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.4F, 1.25F);
+					}
+					case SLUMBER -> {
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1.2F, 0.78F);
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.15F, 0.85F);
+					}
+					case ORCHID -> {
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.BUBBLE_POP, SoundSource.PLAYERS, 1.2F, 1.22F);
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.NOTE_BLOCK_HARP.value(), SoundSource.PLAYERS, 1.15F, 1.55F);
+					}
+					case SUN_EMBER -> {
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.65F, 1.55F);
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.3F, 1.48F);
+					}
+					case WITHER_CURSE -> {
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.5F, 0.72F);
+						serverLevel.playSound(excludeShooter, entity.getX(), entity.getY(), entity.getZ(),
+								SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.1F, 0.90F);
+					}
+				}
 				Vec3 look = entity.getLookAngle().normalize();
 				ModNetworking.broadcastDirectionalEffect(
 						serverLevel,
