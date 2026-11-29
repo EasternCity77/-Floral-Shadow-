@@ -6,12 +6,14 @@ import com.floralshadow.client.gui.BlossomPouchScreen;
 import com.floralshadow.client.gui.BowCoreScreen;
 import com.floralshadow.client.gui.FloralExtractorScreen;
 import com.floralshadow.client.gui.FloralReticleHud;
+import com.floralshadow.client.mixin.ItemModelsAccessor;
 import com.floralshadow.client.model.BlossomCoreSelectProperty;
 import com.floralshadow.client.model.BlossomPouchTintSource;
 import com.floralshadow.client.model.BowStringTintSource;
 import com.floralshadow.client.model.CoreWitheredProperty;
 import com.floralshadow.client.network.ModClientNetworking;
 import com.floralshadow.client.render.BlossomArrowRenderer;
+import com.floralshadow.client.render.bow.FallingBlossomBowItemModel;
 import com.floralshadow.client.vfx.BlossomVortexClientManager;
 import com.floralshadow.item.FallingBlossomBowItem;
 import com.floralshadow.network.OpenBowCoreGuiPayload;
@@ -52,11 +54,15 @@ public class FloralShadowClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.BLOSSOM_MIST, NoopRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SUMMONED_MINION, ZombieRenderer::new);
 
-		// 3. 注册 26.3 分层动态模型属性与染色源（26.3 透明镂空方块层自动根据 PNG Alpha 识别）
+		// 3. 注册 26.3 分层动态模型属性、染色源与 3D 落芳弓实时动态渲染器
 		SelectItemModelProperties.ID_MAPPER.put(FloralShadowMod.id("blossom_core"), BlossomCoreSelectProperty.TYPE);
 		ConditionalItemModelProperties.ID_MAPPER.put(FloralShadowMod.id("core_withered"), CoreWitheredProperty.MAP_CODEC);
 		ItemTintSources.ID_MAPPER.put(FloralShadowMod.id("bow_string"), BowStringTintSource.MAP_CODEC);
 		ItemTintSources.ID_MAPPER.put(FloralShadowMod.id("pouch_embroidery"), BlossomPouchTintSource.MAP_CODEC);
+		ItemModelsAccessor.floralShadow$getIdMapper().put(
+				FloralShadowMod.id("falling_blossom_bow_3d"),
+				FallingBlossomBowItemModel.Unbaked.MAP_CODEC
+		);
 
 		// 5. 注册快捷键（默认 G 键打开落芳弓核心插槽）
 		KeyMapping.Category keyCategory = KeyMapping.Category.register(FloralShadowMod.id("main"));
