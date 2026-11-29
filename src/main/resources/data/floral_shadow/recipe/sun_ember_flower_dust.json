@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "floral_shadow_flower_dust",
+  "ingredients": [
+    "minecraft:sunflower"
+  ],
+  "result": {
+    "id": "floral_shadow:sun_ember_flower_dust",
+    "count": 4
+  }
+}

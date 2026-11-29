@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "floral_shadow:item/blossom_pouch",
+    "tints": [
+      { "type": "minecraft:constant", "value": -1 },
+      { "type": "floral_shadow:pouch_embroidery" }
+    ]
+  }
+}

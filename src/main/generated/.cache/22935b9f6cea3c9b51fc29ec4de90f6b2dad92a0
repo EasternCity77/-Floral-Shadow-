@@ -1,0 +1,6 @@
+// 26.3	-999999999-01-01T00:00:00	花弓箭影 (Floral Shadow)/Tags for minecraft:item
+7ab605245f809c5c3215d27b1e795ade8e201170 data/floral_shadow/tags/item/blossom_cores.json
+10e7beecb9bfbbd4561f352bdca607ab7e459371 data/floral_shadow/tags/item/blossom_dews.json
+50e149336d00d0fe190f851f1e971dfcae8ed717 data/floral_shadow/tags/item/flower_dusts.json
+4fd6e858a458dbff7089e4bbc27695f7c93cbae1 data/minecraft/tags/item/enchantable/bow.json
+4fd6e858a458dbff7089e4bbc27695f7c93cbae1 data/minecraft/tags/item/enchantable/durability.json

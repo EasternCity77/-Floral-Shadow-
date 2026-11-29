@@ -2,7 +2,9 @@
 	"required": true,
 	"package": "com.floralshadow.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": [],
+	"mixins": [
+		"AnvilMenuMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

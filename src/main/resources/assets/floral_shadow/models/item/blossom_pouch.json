@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "floral_shadow:item/blossom_pouch_base",
+    "layer1": "floral_shadow:item/blossom_pouch_embroidery"
+  }
+}

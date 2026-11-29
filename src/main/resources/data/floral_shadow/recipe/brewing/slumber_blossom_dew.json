@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "minecraft:potion",
+    "potion_contents": {
+      "potions": "minecraft:water"
+    }
+  },
+  "reagent": {
+    "item": "minecraft:allium"
+  },
+  "output": {
+    "id": "floral_shadow:slumber_blossom_dew"
+  }
+}

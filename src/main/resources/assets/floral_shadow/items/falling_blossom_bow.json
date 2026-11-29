@@ -1,0 +1,109 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "floral_shadow:item/bow_base_standby",
+          "tints": [
+            { "type": "minecraft:constant", "value": -1 },
+            { "type": "floral_shadow:bow_string" }
+          ]
+        },
+        "on_true": {
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:use_duration",
+          "scale": 0.05,
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "floral_shadow:item/bow_base_pulling_0",
+            "tints": [
+              { "type": "minecraft:constant", "value": -1 },
+              { "type": "floral_shadow:bow_string" }
+            ]
+          },
+          "entries": [
+            {
+              "threshold": 0.65,
+              "model": {
+                "type": "minecraft:model",
+                "model": "floral_shadow:item/bow_base_pulling_1",
+                "tints": [
+                  { "type": "minecraft:constant", "value": -1 },
+                  { "type": "floral_shadow:bow_string" }
+                ]
+              }
+            },
+            {
+              "threshold": 0.9,
+              "model": {
+                "type": "minecraft:model",
+                "model": "floral_shadow:item/bow_base_pulling_2",
+                "tints": [
+                  { "type": "minecraft:constant", "value": -1 },
+                  { "type": "floral_shadow:bow_string" }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "floral_shadow:blossom_core",
+        "cases": [
+          {
+            "when": "redthorn",
+            "model": {
+              "type": "minecraft:condition",
+              "property": "floral_shadow:core_withered",
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "floral_shadow:item/bow_redthorn_withered"
+              },
+              "on_false": {
+                "type": "minecraft:condition",
+                "property": "minecraft:using_item",
+                "on_false": {
+                  "type": "minecraft:model",
+                  "model": "floral_shadow:item/bow_redthorn_standby"
+                },
+                "on_true": {
+                  "type": "minecraft:range_dispatch",
+                  "property": "minecraft:use_duration",
+                  "scale": 0.05,
+                  "fallback": {
+                    "type": "minecraft:model",
+                    "model": "floral_shadow:item/bow_redthorn_pulling_0"
+                  },
+                  "entries": [
+                    {
+                      "threshold": 0.65,
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "floral_shadow:item/bow_redthorn_pulling_1"
+                      }
+                    },
+                    {
+                      "threshold": 0.9,
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "floral_shadow:item/bow_redthorn_pulling_2"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}
