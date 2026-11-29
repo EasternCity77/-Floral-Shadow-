@@ -3,6 +3,7 @@ package com.floralshadow.client;
 import com.floralshadow.FloralShadowMod;
 import com.floralshadow.client.gui.BlossomPouchScreen;
 import com.floralshadow.client.gui.BowCoreScreen;
+import com.floralshadow.client.gui.FloralReticleHud;
 import com.floralshadow.client.model.BlossomCoreSelectProperty;
 import com.floralshadow.client.model.BlossomPouchTintSource;
 import com.floralshadow.client.model.BowStringTintSource;
@@ -19,6 +20,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -65,8 +68,13 @@ public class FloralShadowClient implements ClientModInitializer {
 			}
 		});
 
-		// 5. 注册客户端 S2C 特效广播接收器
+		// 5. 注册客户端 S2C 特效广播接收器与花瓣光圈动态准星 HUD（紧贴原版准星之后渲染）
 		ModClientNetworking.initialize();
+		HudElementRegistry.attachElementAfter(
+				VanillaHudElements.CROSSHAIR,
+				FloralShadowMod.id("floral_reticle"),
+				FloralReticleHud::render
+		);
 
 		FloralShadowMod.LOGGER.info("花弓箭影 (Floral Shadow) 客户端模块初始化完成！");
 	}

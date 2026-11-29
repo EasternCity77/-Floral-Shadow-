@@ -57,7 +57,7 @@ public final class ModNetworking {
 	}
 
 	/**
-	 * 向附近 64 格内的玩家广播客户端视觉/粒子特效。
+	 * 向附近 64 格内的玩家广播无方向客户端视觉/粒子特效。
 	 */
 	public static void broadcastEffect(
 			ServerLevel level,
@@ -65,7 +65,20 @@ public final class ModNetworking {
 			FlowerCoreType coreType,
 			Vec3 pos
 	) {
-		BlossomEffectPayload payload = new BlossomEffectPayload(kind, coreType, pos.x, pos.y, pos.z);
+		broadcastDirectionalEffect(level, kind, coreType, pos, Vec3.ZERO);
+	}
+
+	/**
+	 * 向附近 64 格内的玩家广播带朝向的客户端特效（如沿瞄准轴线展开的满蓄螺旋风洞）。
+	 */
+	public static void broadcastDirectionalEffect(
+			ServerLevel level,
+			BlossomEffectPayload.EffectKind kind,
+			FlowerCoreType coreType,
+			Vec3 pos,
+			Vec3 direction
+	) {
+		BlossomEffectPayload payload = new BlossomEffectPayload(kind, coreType, pos, direction);
 		for (ServerPlayer watcher : PlayerLookup.around(level, pos, 64.0)) {
 			ServerPlayNetworking.send(watcher, payload);
 		}

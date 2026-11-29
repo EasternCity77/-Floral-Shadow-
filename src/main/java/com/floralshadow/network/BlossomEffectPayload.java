@@ -7,18 +7,18 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ByIdMap;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.IntFunction;
 
 /**
- * S2C 特效广播数据包：由服务端广播至追踪/附近所有客户端，保证单人与多人联机特效完全同步。
+ * S2C 特效广播数据包：携带位置与朝向矢量，支持定向特效（如满蓄气旋风洞）。
  */
 public record BlossomEffectPayload(
 		EffectKind kind,
 		FlowerCoreType coreType,
-		double x,
-		double y,
-		double z
+		Vec3 pos,
+		Vec3 direction
 ) implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<BlossomEffectPayload> TYPE =
 			new CustomPacketPayload.Type<>(FloralShadowMod.id("blossom_effect"));
@@ -26,9 +26,8 @@ public record BlossomEffectPayload(
 	public static final StreamCodec<ByteBuf, BlossomEffectPayload> STREAM_CODEC = StreamCodec.composite(
 			EffectKind.STREAM_CODEC, BlossomEffectPayload::kind,
 			FlowerCoreType.STREAM_CODEC, BlossomEffectPayload::coreType,
-			ByteBufCodecs.DOUBLE, BlossomEffectPayload::x,
-			ByteBufCodecs.DOUBLE, BlossomEffectPayload::y,
-			ByteBufCodecs.DOUBLE, BlossomEffectPayload::z,
+			Vec3.STREAM_CODEC, BlossomEffectPayload::pos,
+			Vec3.STREAM_CODEC, BlossomEffectPayload::direction,
 			BlossomEffectPayload::new
 	);
 

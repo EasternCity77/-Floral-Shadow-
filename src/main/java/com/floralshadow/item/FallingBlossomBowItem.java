@@ -204,7 +204,7 @@ public class FallingBlossomBowItem extends BowItem {
 		} else if (usedTicks == 20 && level instanceof ServerLevel serverLevel) {
 			Player excludeShooter = entity instanceof Player p ? p : null;
 			if (activeCore != null) {
-				// 同步向周边其他玩家播放满蓄共鸣音效，并广播满蓄脉冲花瓣环（置于镜头前 1.25 格处避免近平面裁切）
+				// 同步向周边玩家播放满蓄共鸣音效，并广播沿瞄准轴线展开的中空螺旋花瓣风洞
 				serverLevel.playSound(
 						excludeShooter,
 						entity.getX(), entity.getY(), entity.getZ(),
@@ -213,8 +213,14 @@ public class FallingBlossomBowItem extends BowItem {
 						1.4F,
 						1.2F
 				);
-				Vec3 ringPos = entity.getEyePosition().add(entity.getLookAngle().scale(1.25)).add(0.0, -0.1, 0.0);
-				ModNetworking.broadcastEffect(serverLevel, BlossomEffectPayload.EffectKind.FULL_CHARGE, activeCore, ringPos);
+				Vec3 look = entity.getLookAngle().normalize();
+				ModNetworking.broadcastDirectionalEffect(
+						serverLevel,
+						BlossomEffectPayload.EffectKind.FULL_CHARGE,
+						activeCore,
+						entity.getEyePosition(),
+						look
+				);
 			} else {
 				serverLevel.playSound(
 						excludeShooter,
@@ -228,60 +234,87 @@ public class FallingBlossomBowItem extends BowItem {
 		}
 	}
 
+	/**
+	 * 方案 A「花开让路 · 中空螺旋花瓣风洞」：
+	 * - 基于瞄准视线构建正交坐标系 (forward, right, up)；
+	 * - 蓄力阶段：花瓣与细光尘沿外圈（半径 >= 0.72 格）螺旋聚拢，绝不侵入准星中心通道；
+	 * - 满蓄维持：形成半径 0.95~1.25 格的空心旋转花瓣风洞，中央视野 100% 清澈，箭矢射出直穿风洞正心！
+	 */
 	private void spawnChargeParticles(Level level, LivingEntity entity, FlowerCoreType activeCore, int usedTicks) {
-		// 放在视线前方 1.15 格略偏下位置，第一人称和第三人称都能清晰观赏蓄力动效
-		Vec3 look = entity.getLookAngle();
-		Vec3 origin = entity.getEyePosition().add(look.scale(1.15)).add(0.0, -0.15, 0.0);
+		Vec3 forward = entity.getLookAngle().normalize();
+		Vec3 worldUp = Math.abs(forward.y) > 0.96 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+		Vec3 right = forward.cross(worldUp).normalize();
+		Vec3 up = right.cross(forward).normalize();
+		Vec3 eye = entity.getEyePosition();
 
 		if (activeCore == null) {
-			// 无核心基础形态：拉弓时飘落淡绿落叶
+			// 无核心基础形态：外圈飘落几片淡绿落叶，不遮准星
 			if (usedTicks % 5 == 0) {
+				double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
+				double radius = 0.85 + level.getRandom().nextDouble() * 0.35;
+				double depth = 1.4 + level.getRandom().nextDouble() * 0.8;
+				Vec3 pos = eye.add(forward.scale(depth))
+						.add(right.scale(Math.cos(angle) * radius))
+						.add(up.scale(Math.sin(angle) * radius));
 				ColorParticleOption leaf = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, PALE_LEAF_COLOR);
-				level.addParticle(
-						leaf,
-						origin.x + (level.getRandom().nextDouble() - 0.5) * 0.55,
-						origin.y + 0.15,
-						origin.z + (level.getRandom().nextDouble() - 0.5) * 0.55,
-						(level.getRandom().nextDouble() - 0.5) * 0.03,
-						-0.025,
-						(level.getRandom().nextDouble() - 0.5) * 0.03
-				);
+				level.addParticle(leaf, pos.x, pos.y, pos.z, 0.0, -0.025, 0.0);
 			}
 			return;
 		}
 
-		// 激活核心蓄力：血色光点向弓中心汇聚，拉满后持续环绕发光
-		int count = usedTicks >= 20 ? 3 : 2;
-		for (int i = 0; i < count; i++) {
-			double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
-			double radius = usedTicks >= 20 ? 0.32 : (0.72 - Math.min(usedTicks, 20) * 0.022);
-			double sx = origin.x + Math.cos(angle) * radius;
-			double sy = origin.y + (level.getRandom().nextDouble() - 0.5) * 0.35;
-			double sz = origin.z + Math.sin(angle) * radius;
-			DustColorTransitionOptions ribbonDust = new DustColorTransitionOptions(
-					activeCore.glowColor(),
-					activeCore.primaryColor(),
-					usedTicks >= 20 ? 1.15F : 0.85F
-			);
-			level.addParticle(
-					ribbonDust,
-					sx, sy, sz,
-					(origin.x - sx) * 0.22,
-					(origin.y - sy) * 0.22,
-					(origin.z - sz) * 0.22
-			);
-		}
-		if (usedTicks >= 20 && usedTicks % 3 == 0) {
-			ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, activeCore.primaryColorArgb());
-			level.addParticle(
-					petal,
-					origin.x + (level.getRandom().nextDouble() - 0.5) * 0.4,
-					origin.y + (level.getRandom().nextDouble() - 0.5) * 0.3,
-					origin.z + (level.getRandom().nextDouble() - 0.5) * 0.4,
-					(level.getRandom().nextDouble() - 0.5) * 0.04,
-					0.015,
-					(level.getRandom().nextDouble() - 0.5) * 0.04
-			);
+		ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, activeCore.primaryColorArgb());
+
+		if (usedTicks < 20) {
+			// 蓄力中 (0%~99%)：花瓣与细腻微光从外围向风洞壁收束（始终保留 >=0.72 格的中心安全视野）
+			float progress = usedTicks / 20.0F;
+			double ringRadius = 1.45 - progress * 0.70; // 1.45 -> 0.75
+			double depth = 1.65 + (1.0 - progress) * 1.1;
+			double baseAngle = usedTicks * 0.52;
+
+			for (int i = 0; i < 2; i++) {
+				double a = baseAngle + i * Math.PI;
+				Vec3 radial = right.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
+				Vec3 tangent = right.scale(-Math.sin(a)).add(up.scale(Math.cos(a)));
+				Vec3 pos = eye.add(forward.scale(depth)).add(radial.scale(ringRadius));
+
+				// 仅沿切线旋转并略微内收，绝不穿入准星中心
+				Vec3 vel = tangent.scale(0.09).add(radial.scale(-0.03));
+				level.addParticle(petal, pos.x, pos.y, pos.z, vel.x, vel.y, vel.z);
+
+				if (usedTicks % 2 == 0) {
+					DustColorTransitionOptions fineMist = new DustColorTransitionOptions(
+							activeCore.glowColor(),
+							activeCore.primaryColor(),
+							0.55F
+					);
+					level.addParticle(fineMist, pos.x, pos.y, pos.z, vel.x * 0.5, vel.y * 0.5, vel.z * 0.5);
+				}
+			}
+		} else {
+			// 满蓄维持 (100%)：中空螺旋花瓣风洞——半径 0.95~1.25 格高速环绕，准星中心绝对净空！
+			double spin = usedTicks * 0.38;
+			for (int arm = 0; arm < 2; arm++) {
+				double depth = 1.85 + ((usedTicks * 0.17 + arm * 1.1) % 2.2);
+				double tunnelRadius = 0.92 + (depth - 1.85) * 0.14; // 向前略微喇叭形张开
+				double angle = spin + arm * Math.PI + depth * 1.3;
+
+				Vec3 radial = right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
+				Vec3 tangent = right.scale(-Math.sin(angle)).add(up.scale(Math.cos(angle)));
+				Vec3 pos = eye.add(forward.scale(depth)).add(radial.scale(tunnelRadius));
+				Vec3 vel = tangent.scale(0.11).add(forward.scale(0.07)).add(radial.scale(0.015));
+
+				level.addParticle(petal, pos.x, pos.y, pos.z, vel.x, vel.y, vel.z);
+
+				// 极细发光星尘点缀风洞壁（小尺寸 0.55F，保留氛围感但不成烟团）
+				if ((usedTicks + arm) % 2 == 0) {
+					DustColorTransitionOptions spark = new DustColorTransitionOptions(
+							0xFFF0F4,
+							activeCore.glowColor(),
+							0.55F
+					);
+					level.addParticle(spark, pos.x, pos.y, pos.z, vel.x * 0.7, vel.y * 0.7, vel.z * 0.7);
+				}
+			}
 		}
 	}
 
@@ -439,14 +472,20 @@ public class FallingBlossomBowItem extends BowItem {
 		arrow.shootWithYawOffset(shooter, yawOffsetDeg, speed, splitArrow ? 0.6F : 1.0F);
 		level.addFreshEntity(arrow);
 
-		// 离弦瞬间在弓口释放一簇花尘，让射击起手更有冲击感
+		// 离弦瞬间沿风洞外环释放一圈花瓣与细光尘，既具爆发力又不遮挡视线追踪箭矢
 		if (yawOffsetDeg == 0.0F) {
-			Vec3 muzzle = shooter.getEyePosition().add(shooter.getLookAngle().scale(1.0));
-			level.sendParticles(
-					new DustColorTransitionOptions(coreType.glowColor(), coreType.primaryColor(), isCrit ? 1.5F : 1.25F),
-					muzzle.x, muzzle.y, muzzle.z,
-					10, 0.22, 0.22, 0.22, 0.04
-			);
+			Vec3 forward = shooter.getLookAngle().normalize();
+			Vec3 worldUp = Math.abs(forward.y) > 0.96 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+			Vec3 right = forward.cross(worldUp).normalize();
+			Vec3 up = right.cross(forward).normalize();
+			Vec3 ringCenter = shooter.getEyePosition().add(forward.scale(1.4));
+			ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, coreType.primaryColorArgb());
+			for (int i = 0; i < 8; i++) {
+				double a = (Math.PI * 2.0 * i) / 8.0;
+				Vec3 offset = right.scale(Math.cos(a) * 0.65).add(up.scale(Math.sin(a) * 0.65));
+				Vec3 p = ringCenter.add(offset);
+				level.sendParticles(petal, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.03);
+			}
 		}
 	}
 
