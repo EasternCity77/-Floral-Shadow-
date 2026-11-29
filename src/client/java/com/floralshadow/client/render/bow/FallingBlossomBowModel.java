@@ -133,217 +133,217 @@ public final class FallingBlossomBowModel extends Model<BowRenderState> {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
 
-		// ==================== 1. 中央精雕收腰八角握把 + 双阶护环 + 神龛托座 ====================
+		// ==================== 1. 中央精雕收腰八角握把 + 双阶护环 + 神龛托座（饱满史诗体量） ====================
 		PartDefinition grip = root.addOrReplaceChild("grip",
 				CubeListBuilder.create()
-						// 十字倒角八角丝绸缠绕握把（纤细优雅收腰，告别方砖感）
-						.texOffs(96, 32).addBox(-0.85F, -2.35F, -0.58F, 1.45F, 4.7F, 1.16F)
-						.texOffs(96, 32).addBox(-0.62F, -2.35F, -0.82F, 1.0F, 4.7F, 1.64F)
+						// 十字倒角八角丝绸缠绕握把（力量感饱满且带精细八角倒角）
+						.texOffs(96, 32).addBox(-1.15F, -2.45F, -0.82F, 1.98F, 4.9F, 1.64F)
+						.texOffs(96, 32).addBox(-0.85F, -2.45F, -1.08F, 1.38F, 4.9F, 2.16F)
 						// 上下两阶精工金属护手箍环
-						.texOffs(32, 0).addBox(-1.35F, 1.75F, -0.95F, 2.2F, 0.72F, 1.9F)
-						.texOffs(32, 0).addBox(-1.15F, 2.30F, -0.78F, 1.85F, 0.45F, 1.56F)
-						.texOffs(32, 0).addBox(-1.35F, -2.47F, -0.95F, 2.2F, 0.72F, 1.9F)
-						.texOffs(32, 0).addBox(-1.15F, -2.75F, -0.78F, 1.85F, 0.45F, 1.56F)
+						.texOffs(32, 0).addBox(-1.72F, 1.72F, -1.25F, 2.85F, 0.85F, 2.50F)
+						.texOffs(32, 0).addBox(-1.45F, 2.40F, -1.02F, 2.38F, 0.52F, 2.04F)
+						.texOffs(32, 0).addBox(-1.72F, -2.57F, -1.25F, 2.85F, 0.85F, 2.50F)
+						.texOffs(32, 0).addBox(-1.45F, -2.92F, -1.02F, 2.38F, 0.52F, 2.04F)
 						// 弓背正前流线雕花主花神龛底座（向 -X 伸出优雅承托花朵）
-						.texOffs(32, 0).addBox(-2.15F, -1.15F, -0.85F, 1.45F, 2.3F, 1.7F)
-						.texOffs(32, 6).addBox(-2.45F, -0.65F, -0.58F, 0.55F, 1.3F, 1.16F),
+						.texOffs(32, 0).addBox(-2.65F, -1.40F, -1.12F, 1.78F, 2.80F, 2.24F)
+						.texOffs(32, 6).addBox(-2.98F, -0.82F, -0.78F, 0.65F, 1.64F, 1.56F),
 				PartPose.ZERO
 		);
 
 		// 握把外挂 - 空弓：纤细斜绕翠绿嫩藤 + 微型双叶
 		PartDefinition gripEmpty = grip.addOrReplaceChild("grip_empty", CubeListBuilder.create(), PartPose.ZERO);
 		gripEmpty.addOrReplaceChild("ge_vine1",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-1.05F, -0.18F, -0.92F, 1.85F, 0.34F, 1.84F),
-				PartPose.offsetAndRotation(0.0F, 0.65F, 0.0F, 0.25F, 0.0F, 0.32F)
+				CubeListBuilder.create().texOffs(64, 0).addBox(-1.32F, -0.20F, -1.18F, 2.35F, 0.40F, 2.36F),
+				PartPose.offsetAndRotation(0.0F, 0.72F, 0.0F, 0.25F, 0.0F, 0.30F)
 		);
 		gripEmpty.addOrReplaceChild("ge_vine2",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-1.05F, -0.18F, -0.92F, 1.85F, 0.34F, 1.84F),
-				PartPose.offsetAndRotation(0.0F, -0.65F, 0.0F, -0.25F, 0.0F, -0.30F)
+				CubeListBuilder.create().texOffs(64, 0).addBox(-1.32F, -0.20F, -1.18F, 2.35F, 0.40F, 2.36F),
+				PartPose.offsetAndRotation(0.0F, -0.72F, 0.0F, -0.25F, 0.0F, -0.28F)
 		);
 		gripEmpty.addOrReplaceChild("ge_leaf",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-1.35F, -0.45F, -0.10F, 1.35F, 0.90F, 0.20F),
-				PartPose.offsetAndRotation(-1.8F, 1.0F, 0.85F, 0.35F, -0.45F, 0.45F)
+				CubeListBuilder.create().texOffs(64, 0).addBox(-1.55F, -0.52F, -0.11F, 1.55F, 1.05F, 0.22F),
+				PartPose.offsetAndRotation(-2.25F, 1.15F, 1.05F, 0.35F, -0.45F, 0.45F)
 		);
 
 		// 握把外挂 - 🌹 红棘心：华丽鎏金荆棘护手刺冠（4 根微弯尖刺护翼环抱中央玫瑰！）
 		PartDefinition gripRed = grip.addOrReplaceChild("grip_redthorn", CubeListBuilder.create(), PartPose.ZERO);
 		gripRed.addOrReplaceChild("gr_wing_ul",
 				CubeListBuilder.create()
-						.texOffs(32, 0).addBox(-0.22F, 0.0F, -0.22F, 0.44F, 2.5F, 0.44F)
-						.texOffs(32, 32).addBox(-0.18F, 2.2F, -0.18F, 0.36F, 1.35F, 0.36F),
-				PartPose.offsetAndRotation(-1.55F, 1.35F, 0.85F, 0.32F, 0.28F, 0.72F)
+						.texOffs(32, 0).addBox(-0.28F, 0.0F, -0.28F, 0.56F, 2.8F, 0.56F)
+						.texOffs(32, 32).addBox(-0.22F, 2.45F, -0.22F, 0.44F, 1.55F, 0.44F),
+				PartPose.offsetAndRotation(-1.95F, 1.55F, 1.05F, 0.32F, 0.28F, 0.72F)
 		);
 		gripRed.addOrReplaceChild("gr_wing_ur",
 				CubeListBuilder.create()
-						.texOffs(32, 0).addBox(-0.22F, 0.0F, -0.22F, 0.44F, 2.5F, 0.44F)
-						.texOffs(32, 32).addBox(-0.18F, 2.2F, -0.18F, 0.36F, 1.35F, 0.36F),
-				PartPose.offsetAndRotation(-1.55F, 1.35F, -0.85F, -0.32F, -0.28F, 0.72F)
+						.texOffs(32, 0).addBox(-0.28F, 0.0F, -0.28F, 0.56F, 2.8F, 0.56F)
+						.texOffs(32, 32).addBox(-0.22F, 2.45F, -0.22F, 0.44F, 1.55F, 0.44F),
+				PartPose.offsetAndRotation(-1.95F, 1.55F, -1.05F, -0.32F, -0.28F, 0.72F)
 		);
 		gripRed.addOrReplaceChild("gr_wing_dl",
 				CubeListBuilder.create()
-						.texOffs(32, 0).addBox(-0.22F, -2.5F, -0.22F, 0.44F, 2.5F, 0.44F)
-						.texOffs(32, 32).addBox(-0.18F, -3.55F, -0.18F, 0.36F, 1.35F, 0.36F),
-				PartPose.offsetAndRotation(-1.55F, -1.35F, 0.85F, -0.32F, 0.28F, -0.72F)
+						.texOffs(32, 0).addBox(-0.28F, -2.8F, -0.28F, 0.56F, 2.8F, 0.56F)
+						.texOffs(32, 32).addBox(-0.22F, -4.0F, -0.22F, 0.44F, 1.55F, 0.44F),
+				PartPose.offsetAndRotation(-1.95F, -1.55F, 1.05F, -0.32F, 0.28F, -0.72F)
 		);
 		gripRed.addOrReplaceChild("gr_wing_dr",
 				CubeListBuilder.create()
-						.texOffs(32, 0).addBox(-0.22F, -2.5F, -0.22F, 0.44F, 2.5F, 0.44F)
-						.texOffs(32, 32).addBox(-0.18F, -3.55F, -0.18F, 0.36F, 1.35F, 0.36F),
-				PartPose.offsetAndRotation(-1.55F, -1.35F, -0.85F, 0.32F, -0.28F, -0.72F)
+						.texOffs(32, 0).addBox(-0.28F, -2.8F, -0.28F, 0.56F, 2.8F, 0.56F)
+						.texOffs(32, 32).addBox(-0.22F, -4.0F, -0.22F, 0.44F, 1.55F, 0.44F),
+				PartPose.offsetAndRotation(-1.95F, -1.55F, -1.05F, 0.32F, -0.28F, -0.72F)
 		);
 
 		// 握把外挂 - 🥀 枯荣咒：不对称残缺黑曜石骨笼护爪（惨白尖骨刺斜伸护持凋零玫瑰）
 		PartDefinition gripWither = grip.addOrReplaceChild("grip_wither", CubeListBuilder.create(), PartPose.ZERO);
 		gripWither.addOrReplaceChild("gw_bone_top",
 				CubeListBuilder.create()
-						.texOffs(32, 32).addBox(-0.26F, 0.0F, -0.26F, 0.52F, 2.8F, 0.52F)
-						.texOffs(32, 32).addBox(-0.18F, 2.5F, -0.18F, 0.36F, 1.4F, 0.36F),
-				PartPose.offsetAndRotation(-1.6F, 1.55F, 0.72F, 0.42F, 0.15F, 0.92F)
+						.texOffs(32, 32).addBox(-0.30F, 0.0F, -0.30F, 0.60F, 3.1F, 0.60F)
+						.texOffs(32, 32).addBox(-0.21F, 2.75F, -0.21F, 0.42F, 1.55F, 0.42F),
+				PartPose.offsetAndRotation(-2.0F, 1.75F, 0.90F, 0.42F, 0.15F, 0.92F)
 		);
 		gripWither.addOrReplaceChild("gw_bone_mid",
-				CubeListBuilder.create().texOffs(32, 32).addBox(-0.22F, -2.4F, -0.22F, 0.44F, 2.4F, 0.44F),
-				PartPose.offsetAndRotation(-1.45F, -1.2F, -0.82F, 0.52F, -0.20F, -1.05F)
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.26F, -2.75F, -0.26F, 0.52F, 2.75F, 0.52F),
+				PartPose.offsetAndRotation(-1.85F, -1.35F, -1.0F, 0.52F, -0.20F, -1.05F)
 		);
 		gripWither.addOrReplaceChild("gw_thorn_spike",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-0.25F, 0.0F, -0.25F, 0.50F, 2.1F, 0.50F),
-				PartPose.offsetAndRotation(-1.2F, -1.9F, 0.65F, -0.35F, 0.40F, -0.62F)
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.28F, 0.0F, -0.28F, 0.56F, 2.4F, 0.56F),
+				PartPose.offsetAndRotation(-1.55F, -2.15F, 0.85F, -0.35F, 0.40F, -0.62F)
 		);
 
-		// ==================== 2. 上反曲 5 段棱角流线弓臂 + 3 套核心异形外挂 ====================
+		// ==================== 2. 上反曲 5 段棱角流线弓臂（饱满力量感 + 优雅八角锥度） ====================
 		PartDefinition u1 = root.addOrReplaceChild("upper_s1",
-				beveledLimbCubes(1.22F, L1 + 0.25F, 0.96F, true),
+				beveledLimbCubes(1.72F, L1 + 0.30F, 1.38F, true),
 				PartPose.offsetAndRotation(0.0F, ROOT_Y, 0.0F, 0.0F, 0.0F, A1_BASE * Mth.DEG_TO_RAD)
 		);
-		addEmptyUpperVine(u1, "u1_empty", 1.1F, 0.85F, 1.0F);
-		addRedthornUpperSpike(u1, "u1_redthorn", 1.25F, 2.1F, 0.62F);
+		addEmptyUpperVine(u1, "u1_empty", 1.1F, 1.15F, 1.0F);
+		addRedthornUpperSpike(u1, "u1_redthorn", 1.25F, 2.35F, 0.72F, -0.82F);
 		addWitherUpperBranch1(u1, "u1_wither");
 
 		PartDefinition u2 = u1.addOrReplaceChild("upper_s2",
-				beveledLimbCubes(1.08F, L2 + 0.25F, 0.84F, true),
+				beveledLimbCubes(1.54F, L2 + 0.28F, 1.22F, true),
 				PartPose.offsetAndRotation(0.0F, L1, 0.0F, 0.0F, 0.0F, A2_REL * Mth.DEG_TO_RAD)
 		);
-		addEmptyUpperVine(u2, "u2_empty", 1.2F, -0.78F, -1.0F);
-		addRedthornUpperSpike(u2, "u2_redthorn", 1.35F, 2.5F, 0.56F);
+		addEmptyUpperVine(u2, "u2_empty", 1.2F, -1.02F, -1.0F);
+		addRedthornUpperSpike(u2, "u2_redthorn", 1.35F, 2.65F, 0.66F, -0.74F);
 		addWitherUpperBranch2(u2, "u2_wither");
 
 		PartDefinition u3 = u2.addOrReplaceChild("upper_s3",
-				beveledLimbCubes(0.92F, L3 + 0.22F, 0.72F, true),
+				beveledLimbCubes(1.32F, L3 + 0.26F, 1.06F, true),
 				PartPose.offsetAndRotation(0.0F, L2, 0.0F, 0.0F, 0.0F, A3_REL * Mth.DEG_TO_RAD)
 		);
-		addRedthornUpperSpike(u3, "u3_redthorn", 1.15F, 2.25F, 0.48F);
+		addRedthornUpperSpike(u3, "u3_redthorn", 1.15F, 2.35F, 0.58F, -0.64F);
 		addWitherUpperBoneSpur(u3, "u3_wither");
 
 		PartDefinition u4 = u3.addOrReplaceChild("upper_s4",
-				beveledLimbCubes(0.76F, L4 + 0.20F, 0.60F, true),
+				beveledLimbCubes(1.10F, L4 + 0.24F, 0.88F, true),
 				PartPose.offsetAndRotation(0.0F, L3, 0.0F, 0.0F, 0.0F, A4_REL * Mth.DEG_TO_RAD)
 		);
-		addEmptyUpperVine(u4, "u4_empty", 1.0F, 0.58F, 1.0F);
+		addEmptyUpperVine(u4, "u4_empty", 1.0F, 0.80F, 1.0F);
 
 		PartDefinition u5 = u4.addOrReplaceChild("upper_s5",
 				CubeListBuilder.create()
 						// 精雕鎏金反曲弓梢主骨 + 弦槽卡扣
-						.texOffs(32, 0).addBox(-0.34F, -0.15F, -0.28F, 0.68F, 2.15F, 0.56F)
-						.texOffs(32, 0).addBox(-0.24F, -0.15F, -0.36F, 0.48F, 2.0F, 0.72F)
-						.texOffs(32, 6).addBox(0.16F, 1.40F, -0.24F, 0.36F, 0.46F, 0.48F),
+						.texOffs(32, 0).addBox(-0.48F, -0.18F, -0.40F, 0.96F, 2.25F, 0.80F)
+						.texOffs(32, 0).addBox(-0.34F, -0.18F, -0.52F, 0.68F, 2.10F, 1.04F)
+						.texOffs(32, 6).addBox(0.22F, 1.38F, -0.32F, 0.45F, 0.54F, 0.64F),
 				PartPose.offsetAndRotation(0.0F, L4, 0.0F, 0.0F, 0.0F, A5_REL * Mth.DEG_TO_RAD)
 		);
 		// 空弓上梢：微雕双叶嫩蕾
 		PartDefinition u5Empty = u5.addOrReplaceChild("u5_empty", CubeListBuilder.create(), PartPose.ZERO);
 		u5Empty.addOrReplaceChild("u5_bud",
-				CubeListBuilder.create().texOffs(96, 0).addBox(-0.38F, 1.85F, -0.38F, 0.76F, 1.05F, 0.76F),
+				CubeListBuilder.create().texOffs(96, 0).addBox(-0.48F, 1.92F, -0.48F, 0.96F, 1.25F, 0.96F),
 				PartPose.ZERO
 		);
 		u5Empty.addOrReplaceChild("u5_leaf",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-0.75F, 1.55F, -0.09F, 0.85F, 1.25F, 0.18F),
-				PartPose.rotation(0.0F, 0.35F, 0.42F)
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.92F, 1.55F, -0.11F, 1.05F, 1.45F, 0.22F),
+				PartPose.rotation(0.0F, 0.35F, 0.40F)
 		);
-		// 红棘上梢：锋锐血玫瑰尖瓣刀刃梢！
+		// 红棘上梢：顺着反曲流线优雅前掠收尖的血玫瑰刀刃梢！
 		PartDefinition u5Red = u5.addOrReplaceChild("u5_redthorn", CubeListBuilder.create(), PartPose.ZERO);
 		u5Red.addOrReplaceChild("u5_blade",
 				CubeListBuilder.create()
-						.texOffs(32, 32).addBox(-0.55F, 1.35F, -0.15F, 0.85F, 2.35F, 0.30F)
-						.texOffs(96, 0).addBox(-0.95F, 2.45F, -0.11F, 0.72F, 1.65F, 0.22F),
-				PartPose.rotation(0.0F, 0.0F, 0.22F)
+						.texOffs(32, 32).addBox(-0.55F, 1.55F, -0.20F, 0.95F, 2.20F, 0.40F)
+						.texOffs(96, 0).addBox(-0.42F, 3.30F, -0.14F, 0.68F, 1.55F, 0.28F),
+				PartPose.rotation(0.0F, 0.0F, -0.18F)
 		);
 		// 枯荣上梢：漆黑锯齿骨爪弯钩梢！
 		PartDefinition u5Wither = u5.addOrReplaceChild("u5_wither", CubeListBuilder.create(), PartPose.ZERO);
 		u5Wither.addOrReplaceChild("u5_hook",
 				CubeListBuilder.create()
-						.texOffs(32, 0).addBox(-0.45F, 1.55F, -0.22F, 0.65F, 1.95F, 0.44F)
-						.texOffs(32, 32).addBox(-0.98F, 2.85F, -0.14F, 0.95F, 0.55F, 0.28F)
-						.texOffs(64, 32).addBox(-0.32F, 3.25F, -0.18F, 0.52F, 0.85F, 0.36F),
-				PartPose.rotation(0.0F, 0.0F, -0.18F)
+						.texOffs(32, 0).addBox(-0.52F, 1.65F, -0.28F, 0.80F, 2.05F, 0.56F)
+						.texOffs(32, 32).addBox(-1.12F, 2.95F, -0.18F, 1.15F, 0.62F, 0.36F)
+						.texOffs(64, 32).addBox(-0.36F, 3.35F, -0.22F, 0.62F, 0.95F, 0.44F),
+				PartPose.rotation(0.0F, 0.0F, -0.20F)
 		);
 
 		// ==================== 3. 下反曲 5 段棱角流线弓臂（流线主干镜像，枯荣外挂故意非对称！） ====================
 		PartDefinition l1 = root.addOrReplaceChild("lower_s1",
-				beveledLimbCubes(1.22F, L1 + 0.25F, 0.96F, false),
+				beveledLimbCubes(1.72F, L1 + 0.30F, 1.38F, false),
 				PartPose.offsetAndRotation(0.0F, -ROOT_Y, 0.0F, 0.0F, 0.0F, -A1_BASE * Mth.DEG_TO_RAD)
 		);
-		addEmptyLowerVine(l1, "l1_empty", -1.1F, -0.85F, -1.0F);
-		addRedthornLowerSpike(l1, "l1_redthorn", -1.25F, 2.1F, 0.62F);
+		addEmptyLowerVine(l1, "l1_empty", -1.1F, -1.15F, -1.0F);
+		addRedthornLowerSpike(l1, "l1_redthorn", -1.25F, 2.35F, 0.72F, -0.82F);
 		addWitherLowerBranch1(l1, "l1_wither");
 
 		PartDefinition l2 = l1.addOrReplaceChild("lower_s2",
-				beveledLimbCubes(1.08F, L2 + 0.25F, 0.84F, false),
+				beveledLimbCubes(1.54F, L2 + 0.28F, 1.22F, false),
 				PartPose.offsetAndRotation(0.0F, -L1, 0.0F, 0.0F, 0.0F, -A2_REL * Mth.DEG_TO_RAD)
 		);
-		addEmptyLowerVine(l2, "l2_empty", -1.2F, 0.78F, 1.0F);
-		addRedthornLowerSpike(l2, "l2_redthorn", -1.35F, 2.5F, 0.56F);
+		addEmptyLowerVine(l2, "l2_empty", -1.2F, 1.02F, 1.0F);
+		addRedthornLowerSpike(l2, "l2_redthorn", -1.35F, 2.65F, 0.66F, -0.74F);
 		addWitherLowerBranch2(l2, "l2_wither");
 
 		PartDefinition l3 = l2.addOrReplaceChild("lower_s3",
-				beveledLimbCubes(0.92F, L3 + 0.22F, 0.72F, false),
+				beveledLimbCubes(1.32F, L3 + 0.26F, 1.06F, false),
 				PartPose.offsetAndRotation(0.0F, -L2, 0.0F, 0.0F, 0.0F, -A3_REL * Mth.DEG_TO_RAD)
 		);
-		addRedthornLowerSpike(l3, "l3_redthorn", -1.15F, 2.25F, 0.48F);
+		addRedthornLowerSpike(l3, "l3_redthorn", -1.15F, 2.35F, 0.58F, -0.64F);
 
 		PartDefinition l4 = l3.addOrReplaceChild("lower_s4",
-				beveledLimbCubes(0.76F, L4 + 0.20F, 0.60F, false),
+				beveledLimbCubes(1.10F, L4 + 0.24F, 0.88F, false),
 				PartPose.offsetAndRotation(0.0F, -L3, 0.0F, 0.0F, 0.0F, -A4_REL * Mth.DEG_TO_RAD)
 		);
-		addEmptyLowerVine(l4, "l4_empty", -1.0F, -0.58F, -1.0F);
+		addEmptyLowerVine(l4, "l4_empty", -1.0F, -0.80F, -1.0F);
 		addWitherLowerAsymClaw(l4, "l4_wither");
 
 		PartDefinition l5 = l4.addOrReplaceChild("lower_s5",
 				CubeListBuilder.create()
-						.texOffs(32, 0).addBox(-0.34F, -2.0F, -0.28F, 0.68F, 2.15F, 0.56F)
-						.texOffs(32, 0).addBox(-0.24F, -1.85F, -0.36F, 0.48F, 2.0F, 0.72F)
-						.texOffs(32, 6).addBox(0.16F, -1.86F, -0.24F, 0.36F, 0.46F, 0.48F),
+						.texOffs(32, 0).addBox(-0.48F, -2.07F, -0.40F, 0.96F, 2.25F, 0.80F)
+						.texOffs(32, 0).addBox(-0.34F, -1.92F, -0.52F, 0.68F, 2.10F, 1.04F)
+						.texOffs(32, 6).addBox(0.22F, -1.92F, -0.32F, 0.45F, 0.54F, 0.64F),
 				PartPose.offsetAndRotation(0.0F, -L4, 0.0F, 0.0F, 0.0F, -A5_REL * Mth.DEG_TO_RAD)
 		);
 		PartDefinition l5Empty = l5.addOrReplaceChild("l5_empty", CubeListBuilder.create(), PartPose.ZERO);
 		l5Empty.addOrReplaceChild("l5_bud",
-				CubeListBuilder.create().texOffs(96, 0).addBox(-0.38F, -2.90F, -0.38F, 0.76F, 1.05F, 0.76F),
+				CubeListBuilder.create().texOffs(96, 0).addBox(-0.48F, -3.17F, -0.48F, 0.96F, 1.25F, 0.96F),
 				PartPose.ZERO
 		);
 		l5Empty.addOrReplaceChild("l5_leaf",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-0.75F, -2.80F, -0.09F, 0.85F, 1.25F, 0.18F),
-				PartPose.rotation(0.0F, -0.35F, -0.42F)
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.92F, -3.00F, -0.11F, 1.05F, 1.45F, 0.22F),
+				PartPose.rotation(0.0F, -0.35F, -0.40F)
 		);
 		PartDefinition l5Red = l5.addOrReplaceChild("l5_redthorn", CubeListBuilder.create(), PartPose.ZERO);
 		l5Red.addOrReplaceChild("l5_blade",
 				CubeListBuilder.create()
-						.texOffs(32, 32).addBox(-0.55F, -3.70F, -0.15F, 0.85F, 2.35F, 0.30F)
-						.texOffs(96, 0).addBox(-0.95F, -4.10F, -0.11F, 0.72F, 1.65F, 0.22F),
-				PartPose.rotation(0.0F, 0.0F, -0.22F)
+						.texOffs(32, 32).addBox(-0.55F, -3.75F, -0.20F, 0.95F, 2.20F, 0.40F)
+						.texOffs(96, 0).addBox(-0.42F, -4.85F, -0.14F, 0.68F, 1.55F, 0.28F),
+				PartPose.rotation(0.0F, 0.0F, 0.18F)
 		);
 		PartDefinition l5Wither = l5.addOrReplaceChild("l5_wither", CubeListBuilder.create(), PartPose.ZERO);
 		l5Wither.addOrReplaceChild("l5_hook",
 				CubeListBuilder.create()
-						.texOffs(32, 0).addBox(-0.45F, -3.50F, -0.22F, 0.65F, 1.95F, 0.44F)
-						.texOffs(32, 32).addBox(-1.12F, -3.35F, -0.14F, 1.05F, 0.55F, 0.28F)
-						.texOffs(64, 32).addBox(-0.28F, -4.25F, -0.18F, 0.48F, 1.05F, 0.36F),
+						.texOffs(32, 0).addBox(-0.52F, -3.70F, -0.28F, 0.80F, 2.05F, 0.56F)
+						.texOffs(32, 32).addBox(-1.26F, -3.55F, -0.18F, 1.25F, 0.62F, 0.36F)
+						.texOffs(64, 32).addBox(-0.34F, -4.45F, -0.22F, 0.58F, 1.15F, 0.44F),
 				PartPose.rotation(0.0F, 0.0F, 0.24F)
 		);
 
-		// ==================== 4. 纤细锐利动态双段发光弓弦（0.28×0.28 精致光丝） ====================
+		// ==================== 4. 锐利清晰动态双段发光弓弦（0.36×0.36 稳定抗锯齿光丝） ====================
 		root.addOrReplaceChild("upper_string",
-				CubeListBuilder.create().texOffs(0, 64).addBox(-0.14F, 0.0F, -0.14F, 0.28F, 1.0F, 0.28F),
+				CubeListBuilder.create().texOffs(0, 64).addBox(-0.18F, 0.0F, -0.18F, 0.36F, 1.0F, 0.36F),
 				PartPose.ZERO
 		);
 		root.addOrReplaceChild("lower_string",
-				CubeListBuilder.create().texOffs(0, 64).addBox(-0.14F, 0.0F, -0.14F, 0.28F, 1.0F, 0.28F),
+				CubeListBuilder.create().texOffs(0, 64).addBox(-0.18F, 0.0F, -0.18F, 0.36F, 1.0F, 0.36F),
 				PartPose.ZERO
 		);
 
@@ -426,56 +426,56 @@ public final class FallingBlossomBowModel extends Model<BowRenderState> {
 
 	private static void addEmptyUpperVine(PartDefinition parent, String name, float y, float zLeaf, float zSign) {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
-		// 0.30 极细斜绕藤条
+		// 贴合饱满弓臂的纤细斜绕藤条
 		g.addOrReplaceChild("vine",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-0.68F, -0.15F, -0.58F, 1.36F, 0.30F, 1.16F),
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.92F, -0.18F, -0.78F, 1.84F, 0.36F, 1.56F),
 				PartPose.offsetAndRotation(0.0F, y, 0.0F, 0.28F * zSign, 0.0F, 0.36F)
 		);
-		// 0.16 轻薄多角度舒展雕刻叶片
+		// 轻薄多角度舒展雕刻叶片
 		g.addOrReplaceChild("leaf",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-0.95F, -0.25F, -0.08F, 0.95F, 1.25F, 0.16F),
-				PartPose.offsetAndRotation(-0.48F, y + 0.25F, zLeaf * 0.55F, 0.28F * zSign, -0.45F * zSign, 0.55F)
+				CubeListBuilder.create().texOffs(64, 0).addBox(-1.12F, -0.28F, -0.09F, 1.12F, 1.42F, 0.18F),
+				PartPose.offsetAndRotation(-0.68F, y + 0.25F, zLeaf * 0.58F, 0.28F * zSign, -0.45F * zSign, 0.55F)
 		);
 	}
 
 	private static void addEmptyLowerVine(PartDefinition parent, String name, float y, float zLeaf, float zSign) {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
 		g.addOrReplaceChild("vine",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-0.68F, -0.15F, -0.58F, 1.36F, 0.30F, 1.16F),
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.92F, -0.18F, -0.78F, 1.84F, 0.36F, 1.56F),
 				PartPose.offsetAndRotation(0.0F, y, 0.0F, 0.28F * zSign, 0.0F, -0.36F)
 		);
 		g.addOrReplaceChild("leaf",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-0.95F, -1.0F, -0.08F, 0.95F, 1.25F, 0.16F),
-				PartPose.offsetAndRotation(-0.48F, y - 0.25F, zLeaf * 0.55F, -0.28F * zSign, -0.45F * zSign, -0.55F)
+				CubeListBuilder.create().texOffs(64, 0).addBox(-1.12F, -1.14F, -0.09F, 1.12F, 1.42F, 0.18F),
+				PartPose.offsetAndRotation(-0.68F, y - 0.25F, zLeaf * 0.58F, -0.28F * zSign, -0.45F * zSign, -0.55F)
 		);
 	}
 
-	private static void addRedthornUpperSpike(PartDefinition parent, String name, float y, float len, float baseW) {
+	private static void addRedthornUpperSpike(PartDefinition parent, String name, float y, float len, float baseW, float xOffset) {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
 		// 沿弓背外脊后掠斜刺的锋利双层血红玫瑰棘刃！
 		g.addOrReplaceChild("spike",
 				CubeListBuilder.create()
-						.texOffs(32, 32).addBox(-baseW * 0.5F, 0.0F, -0.16F, baseW, len * 0.65F, 0.32F)
-						.texOffs(96, 0).addBox(-baseW * 0.32F, len * 0.55F, -0.11F, baseW * 0.64F, len * 0.55F, 0.22F),
-				PartPose.offsetAndRotation(-0.55F, y, 0.0F, 0.0F, 0.0F, 0.68F)
+						.texOffs(32, 32).addBox(-baseW * 0.5F, 0.0F, -0.20F, baseW, len * 0.65F, 0.40F)
+						.texOffs(96, 0).addBox(-baseW * 0.32F, len * 0.55F, -0.14F, baseW * 0.64F, len * 0.55F, 0.28F),
+				PartPose.offsetAndRotation(xOffset, y, 0.0F, 0.0F, 0.0F, 0.68F)
 		);
 		// 纤细红棘藤环
 		g.addOrReplaceChild("band",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-0.65F, -0.14F, -0.56F, 1.30F, 0.28F, 1.12F),
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.90F, -0.16F, -0.76F, 1.80F, 0.32F, 1.52F),
 				PartPose.offsetAndRotation(0.0F, y - 0.35F, 0.0F, 0.22F, 0.0F, 0.28F)
 		);
 	}
 
-	private static void addRedthornLowerSpike(PartDefinition parent, String name, float y, float len, float baseW) {
+	private static void addRedthornLowerSpike(PartDefinition parent, String name, float y, float len, float baseW, float xOffset) {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
 		g.addOrReplaceChild("spike",
 				CubeListBuilder.create()
-						.texOffs(32, 32).addBox(-baseW * 0.5F, -len * 0.65F, -0.16F, baseW, len * 0.65F, 0.32F)
-						.texOffs(96, 0).addBox(-baseW * 0.32F, -len * 1.10F, -0.11F, baseW * 0.64F, len * 0.55F, 0.22F),
-				PartPose.offsetAndRotation(-0.55F, y, 0.0F, 0.0F, 0.0F, -0.68F)
+						.texOffs(32, 32).addBox(-baseW * 0.5F, -len * 0.65F, -0.20F, baseW, len * 0.65F, 0.40F)
+						.texOffs(96, 0).addBox(-baseW * 0.32F, -len * 1.10F, -0.14F, baseW * 0.64F, len * 0.55F, 0.28F),
+				PartPose.offsetAndRotation(xOffset, y, 0.0F, 0.0F, 0.0F, -0.68F)
 		);
 		g.addOrReplaceChild("band",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-0.65F, -0.14F, -0.56F, 1.30F, 0.28F, 1.12F),
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.90F, -0.16F, -0.76F, 1.80F, 0.32F, 1.52F),
 				PartPose.offsetAndRotation(0.0F, y + 0.35F, 0.0F, -0.22F, 0.0F, -0.28F)
 		);
 	}
@@ -485,40 +485,39 @@ public final class FallingBlossomBowModel extends Model<BowRenderState> {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
 		g.addOrReplaceChild("branch",
 				CubeListBuilder.create()
-						.texOffs(0, 0).addBox(-0.24F, 0.0F, -0.24F, 0.48F, 2.3F, 0.48F)
-						.texOffs(32, 32).addBox(-0.18F, 2.0F, -0.18F, 0.36F, 1.4F, 0.36F),
-				PartPose.offsetAndRotation(-0.52F, 1.1F, 0.32F, 0.32F, 0.15F, 0.85F)
+						.texOffs(0, 0).addBox(-0.28F, 0.0F, -0.28F, 0.56F, 2.55F, 0.56F)
+						.texOffs(32, 32).addBox(-0.21F, 2.25F, -0.21F, 0.42F, 1.55F, 0.42F),
+				PartPose.offsetAndRotation(-0.78F, 1.1F, 0.42F, 0.32F, 0.15F, 0.85F)
 		);
 	}
 
 	private static void addWitherUpperBranch2(PartDefinition parent, String name) {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
-		// 斜扭伸出的长枯枝 + 分叉惨白骨刺
 		g.addOrReplaceChild("twig",
 				CubeListBuilder.create()
-						.texOffs(0, 0).addBox(-0.22F, 0.0F, -0.22F, 0.44F, 2.9F, 0.44F)
-						.texOffs(64, 0).addBox(-0.68F, 1.4F, -0.18F, 0.72F, 0.42F, 0.36F),
-				PartPose.offsetAndRotation(-0.48F, 0.9F, -0.25F, -0.28F, -0.20F, 0.95F)
+						.texOffs(0, 0).addBox(-0.26F, 0.0F, -0.26F, 0.52F, 3.15F, 0.52F)
+						.texOffs(64, 0).addBox(-0.78F, 1.55F, -0.22F, 0.84F, 0.48F, 0.44F),
+				PartPose.offsetAndRotation(-0.72F, 0.9F, -0.34F, -0.28F, -0.20F, 0.95F)
 		);
 		g.addOrReplaceChild("bone_fang",
-				CubeListBuilder.create().texOffs(32, 32).addBox(-0.18F, 0.0F, -0.18F, 0.36F, 2.1F, 0.36F),
-				PartPose.offsetAndRotation(-0.55F, 2.1F, 0.28F, 0.25F, 0.0F, 0.55F)
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.21F, 0.0F, -0.21F, 0.42F, 2.35F, 0.42F),
+				PartPose.offsetAndRotation(-0.76F, 2.1F, 0.38F, 0.25F, 0.0F, 0.55F)
 		);
 	}
 
 	private static void addWitherUpperBoneSpur(PartDefinition parent, String name) {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
 		g.addOrReplaceChild("spur",
-				CubeListBuilder.create().texOffs(32, 32).addBox(-0.18F, 0.0F, -0.18F, 0.36F, 1.9F, 0.36F),
-				PartPose.offsetAndRotation(-0.42F, 1.2F, 0.0F, 0.0F, 0.0F, 0.78F)
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.21F, 0.0F, -0.21F, 0.42F, 2.15F, 0.42F),
+				PartPose.offsetAndRotation(-0.62F, 1.2F, 0.0F, 0.0F, 0.0F, 0.78F)
 		);
 	}
 
 	private static void addWitherLowerBranch1(PartDefinition parent, String name) {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
 		g.addOrReplaceChild("claw",
-				CubeListBuilder.create().texOffs(32, 32).addBox(-0.20F, -2.2F, -0.20F, 0.40F, 2.2F, 0.40F),
-				PartPose.offsetAndRotation(-0.50F, -1.4F, -0.28F, -0.35F, 0.15F, -0.92F)
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.24F, -2.45F, -0.24F, 0.48F, 2.45F, 0.48F),
+				PartPose.offsetAndRotation(-0.76F, -1.4F, -0.38F, -0.35F, 0.15F, -0.92F)
 		);
 	}
 
@@ -526,18 +525,17 @@ public final class FallingBlossomBowModel extends Model<BowRenderState> {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
 		g.addOrReplaceChild("gnarl",
 				CubeListBuilder.create()
-						.texOffs(0, 0).addBox(-0.24F, -2.6F, -0.24F, 0.48F, 2.6F, 0.48F)
-						.texOffs(32, 32).addBox(-0.16F, -3.8F, -0.16F, 0.32F, 1.4F, 0.32F),
-				PartPose.offsetAndRotation(-0.46F, -1.1F, 0.32F, 0.30F, -0.18F, -0.78F)
+						.texOffs(0, 0).addBox(-0.28F, -2.85F, -0.28F, 0.56F, 2.85F, 0.56F)
+						.texOffs(32, 32).addBox(-0.19F, -4.15F, -0.19F, 0.38F, 1.55F, 0.38F),
+				PartPose.offsetAndRotation(-0.70F, -1.1F, 0.42F, 0.30F, -0.18F, -0.78F)
 		);
 	}
 
 	private static void addWitherLowerAsymClaw(PartDefinition parent, String name) {
 		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
-		// 下弓腹专属残破向后骨钩（上弓臂没有，刻意塑造诡谲不对称！）
 		g.addOrReplaceChild("back_barb",
-				CubeListBuilder.create().texOffs(32, 32).addBox(-0.16F, -1.8F, -0.16F, 0.32F, 1.8F, 0.32F),
-				PartPose.offsetAndRotation(0.32F, -1.0F, 0.0F, 0.0F, 0.0F, 0.82F)
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.19F, -2.0F, -0.19F, 0.38F, 2.0F, 0.38F),
+				PartPose.offsetAndRotation(0.46F, -1.0F, 0.0F, 0.0F, 0.0F, 0.82F)
 		);
 	}
 

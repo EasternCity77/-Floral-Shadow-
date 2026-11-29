@@ -43,12 +43,11 @@ public final class BlossomCoreFlowerModels {
 			MeshDefinition mesh = new MeshDefinition();
 			PartDefinition root = mesh.getRoot();
 
-			// 花朵旋转总枢轴：位于弓背神龛正前方 (-2.55, 0, 0)
+			// 花朵旋转总枢轴：位于加厚神龛正前方 (-3.05, 0, 0)，比例饱满精致
 			PartDefinition hub = root.addOrReplaceChild("flower_hub",
 					CubeListBuilder.create()
-							// 精致立体青金花托
-							.texOffs(64, 0).addBox(-0.45F, -0.72F, -0.72F, 0.72F, 1.44F, 1.44F),
-					PartPose.offset(-2.55F, 0.0F, 0.0F)
+							.texOffs(64, 0).addBox(-0.45F, -0.78F, -0.78F, 0.78F, 1.56F, 1.56F),
+					PartPose.offset(-3.05F, 0.0F, 0.0F)
 			);
 
 			// 5 片尖锐青金立体花萼
@@ -126,8 +125,10 @@ public final class BlossomCoreFlowerModels {
 			// 待机优雅慢旋 → 拉弓加速旋舞（丝滑无断层！）
 			float speed = state.drawing() ? (1.15F + bloom * 2.85F) : 0.72F;
 			this.flowerHub.xRot = state.animTimeSec() * speed;
-			// 蓄力时花朵微微向前悬出并舒展呼吸
-			this.flowerHub.x = -2.55F - bloom * 0.45F;
+			this.flowerHub.x = -3.05F - bloom * 0.45F;
+			this.flowerHub.xScale = 1.15F;
+			this.flowerHub.yScale = 1.15F;
+			this.flowerHub.zScale = 1.15F;
 
 			float breath = Mth.sin(state.animTimeSec() * 2.6F) * 0.05F;
 			// 注意：zRot = 0 时花瓣垂直向外展开 (90° 扁平)；zRot 越大越向前合拢成花苞！
@@ -167,11 +168,11 @@ public final class BlossomCoreFlowerModels {
 			MeshDefinition mesh = new MeshDefinition();
 			PartDefinition root = mesh.getRoot();
 
-			// 凋零玫瑰核心
+			// 凋零玫瑰核心（与加厚护花神龛齐平前移）
 			PartDefinition hub = root.addOrReplaceChild("wither_flower_hub",
 					CubeListBuilder.create()
-							.texOffs(64, 32).addBox(-1.10F, -0.52F, -0.52F, 1.10F, 1.04F, 1.04F),
-					PartPose.offset(-2.65F, 0.0F, 0.0F)
+							.texOffs(64, 32).addBox(-1.15F, -0.56F, -0.56F, 1.15F, 1.12F, 1.12F),
+					PartPose.offset(-3.10F, 0.0F, 0.0F)
 			);
 
 			// 6 片细长锐利黑紫凋零尖瓣（自带锯齿折锋，与圆润玫瑰截然不同！）
@@ -191,8 +192,8 @@ public final class BlossomCoreFlowerModels {
 				);
 			}
 
-			// 背后悬浮的 45° 炭黑/幽青「破损菱形禁术法阵框」（围绕 X 轴位于 x = -2.05，与凋零花反向逆旋！）
-			PartDefinition frame = root.addOrReplaceChild("seal_frame", CubeListBuilder.create(), PartPose.offset(-2.05F, 0.0F, 0.0F));
+			// 背后悬浮的 45° 炭黑/幽青「破损菱形禁术法阵框」（围绕 X 轴位于 x = -2.50，与凋零花反向逆旋！）
+			PartDefinition frame = root.addOrReplaceChild("seal_frame", CubeListBuilder.create(), PartPose.offset(-2.50F, 0.0F, 0.0F));
 			for (int i = 0; i < 4; i++) {
 				float ang = (float) (Math.PI * 0.5 * i);
 				PartDefinition corner = frame.addOrReplaceChild("corner_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
@@ -281,7 +282,7 @@ public final class BlossomCoreFlowerModels {
 			root.addOrReplaceChild("lower_crystal", crystalCubes, PartPose.ZERO);
 
 			// 禁术菱框 4 个顶点的悬浮发光电光灵魂青菱形符文石
-			PartDefinition runeRing = root.addOrReplaceChild("rune_ring", CubeListBuilder.create(), PartPose.offset(-2.05F, 0.0F, 0.0F));
+			PartDefinition runeRing = root.addOrReplaceChild("rune_ring", CubeListBuilder.create(), PartPose.offset(-2.50F, 0.0F, 0.0F));
 			for (int i = 0; i < 4; i++) {
 				float ang = (float) (Math.PI * 0.5 * i);
 				PartDefinition slot = runeRing.addOrReplaceChild("rune_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
