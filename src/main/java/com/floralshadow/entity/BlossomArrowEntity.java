@@ -185,8 +185,10 @@ public class BlossomArrowEntity extends AbstractArrow {
 				}
 			}
 			case SLUMBER -> {
-				// 2. 眠花种：梦幻左右摇曳的「S 型正弦波浪紫梦飘带」+ 魔幻星屑
+				// 2. 眠花种：梦幻左右摇曳的「S 型正弦波浪紫梦飘带」+ 魔幻星屑 + 轻盈紫粉双色花瓣点缀
 				DustColorTransitionOptions wave = new DustColorTransitionOptions(0xE8B8FF, type.primaryColor(), 1.15F);
+				ColorParticleOption purplePetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
+				ColorParticleOption pinkPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFFF2B6FF);
 				for (int i = 0; i < 8; i++) {
 					double t = i / 8.0;
 					double sway = Math.sin((this.tickCount - t) * 1.15) * 0.24;
@@ -196,12 +198,17 @@ public class BlossomArrowEntity extends AbstractArrow {
 					this.level().addParticle(wave, bx, by, bz, 0.0, 0.012, 0.0);
 					if (i % 4 == 0) {
 						this.level().addParticle(ParticleTypes.WITCH, bx, by, bz, 0.0, 0.02, 0.0);
+						ColorParticleOption petal = ((this.tickCount + i) % 8 == 0) ? pinkPetal : purplePetal;
+						this.level().addParticle(petal, bx, by, bz,
+								(this.random.nextDouble() - 0.5) * 0.045, -0.01, (this.random.nextDouble() - 0.5) * 0.045);
 					}
 				}
 			}
 			case ORCHID -> {
-				// 3. 幽兰魄：零烟雾的「清澈上浮流萤星廊」——冰蓝萤火与纤细水光点随风轻扬
+				// 3. 幽兰魄：零烟雾的「清澈上浮流萤星廊」——冰蓝萤火、纤细水光点 + 轻扬冰青霜白兰瓣点缀
 				DustColorTransitionOptions glowRibbon = new DustColorTransitionOptions(0xF0FDFF, type.primaryColor(), 0.72F);
+				ColorParticleOption cyanPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
+				ColorParticleOption whitePetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFFE6FCFF);
 				for (int i = 0; i < 6; i++) {
 					double t = i / 6.0;
 					double bx = this.getX() - dx * t;
@@ -215,11 +222,21 @@ public class BlossomArrowEntity extends AbstractArrow {
 								bz + (this.random.nextDouble() - 0.5) * 0.22,
 								(this.random.nextDouble() - 0.5) * 0.02, 0.045, (this.random.nextDouble() - 0.5) * 0.02);
 					}
+					if (i % 3 == 0) {
+						ColorParticleOption petal = ((this.tickCount + i) % 2 == 0) ? cyanPetal : whitePetal;
+						this.level().addParticle(petal,
+								bx + (this.random.nextDouble() - 0.5) * 0.14,
+								by + (this.random.nextDouble() - 0.5) * 0.14,
+								bz + (this.random.nextDouble() - 0.5) * 0.14,
+								(this.random.nextDouble() - 0.5) * 0.04, 0.012, (this.random.nextDouble() - 0.5) * 0.04);
+					}
 				}
 			}
 			case SUN_EMBER -> {
-				// 4. 逐阳烬：笔直炽烈「太阳彗星火尾」——中心白金光芯 + 四散火星
+				// 4. 逐阳烬：笔直炽烈「太阳彗星火尾」——中心白金光芯 + 四散火星 + 暖金向日葵花瓣点缀
 				DustColorTransitionOptions coreBeam = new DustColorTransitionOptions(0xFFFFFF, type.primaryColor(), 1.15F);
+				ColorParticleOption goldPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
+				ColorParticleOption paleGoldPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFFFFF0A8);
 				for (int i = 0; i < 10; i++) {
 					double t = i / 10.0;
 					double bx = this.getX() - dx * t;
@@ -232,12 +249,19 @@ public class BlossomArrowEntity extends AbstractArrow {
 								(this.random.nextDouble() - 0.5) * 0.07,
 								(this.random.nextDouble() - 0.5) * 0.07);
 					}
+					if (i % 5 == 0) {
+						ColorParticleOption petal = ((this.tickCount + i) % 2 == 0) ? goldPetal : paleGoldPetal;
+						this.level().addParticle(petal, bx, by, bz,
+								(this.random.nextDouble() - 0.5) * 0.055, -0.008, (this.random.nextDouble() - 0.5) * 0.055);
+					}
 				}
 				this.level().addParticle(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
 			}
 			case WITHER_CURSE -> {
-				// 5. 枯荣咒：漆黑怨烟与跃动的青色灵魂火（SOUL_FIRE_FLAME）双股交织疾驰
+				// 5. 枯荣咒：漆黑怨烟与跃动的青色灵魂火（SOUL_FIRE_FLAME）双股交织疾驰 + 深紫凋零枯瓣点缀
 				DustColorTransitionOptions darkStrand = new DustColorTransitionOptions(type.glowColor(), 0x160D1C, 1.35F);
+				ColorParticleOption deepPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF42195E);
+				ColorParticleOption violetPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF000000 | type.glowColor());
 				for (int i = 0; i < 8; i++) {
 					double t = i / 8.0;
 					double bx = this.getX() - dx * t;
@@ -253,6 +277,9 @@ public class BlossomArrowEntity extends AbstractArrow {
 								by + (this.random.nextDouble() - 0.5) * 0.14,
 								bz + (this.random.nextDouble() - 0.5) * 0.14,
 								0.0, 0.02, 0.0);
+						ColorParticleOption petal = ((this.tickCount + i) % 8 == 0) ? violetPetal : deepPetal;
+						this.level().addParticle(petal, bx, by, bz,
+								(this.random.nextDouble() - 0.5) * 0.05, -0.02, (this.random.nextDouble() - 0.5) * 0.05);
 					}
 				}
 			}
