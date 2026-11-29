@@ -10,6 +10,7 @@ import com.floralshadow.client.model.BowStringTintSource;
 import com.floralshadow.client.model.CoreWitheredProperty;
 import com.floralshadow.client.network.ModClientNetworking;
 import com.floralshadow.client.render.BlossomArrowRenderer;
+import com.floralshadow.client.vfx.BlossomVortexClientManager;
 import com.floralshadow.item.FallingBlossomBowItem;
 import com.floralshadow.network.OpenBowCoreGuiPayload;
 import com.floralshadow.registry.ModEntities;
@@ -66,6 +67,8 @@ public class FloralShadowClient implements ClientModInitializer {
 					ClientPlayNetworking.send(new OpenBowCoreGuiPayload());
 				}
 			}
+			// 驱动本地射手的「蓄力聚雾 → 满蓄气流物理吹散」实时粒子引擎
+			BlossomVortexClientManager.tick(client);
 		});
 
 		// 5. 注册客户端 S2C 特效广播接收器与花瓣光圈动态准星 HUD（紧贴原版准星之后渲染）

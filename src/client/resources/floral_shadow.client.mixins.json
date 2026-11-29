@@ -2,7 +2,9 @@
 	"required": true,
 	"package": "com.floralshadow.client.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": [],
+	"client": [
+		"ParticleAccessor"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

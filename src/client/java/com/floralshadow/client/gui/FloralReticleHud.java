@@ -116,17 +116,17 @@ public final class FloralReticleHud {
 		float petalScale;
 
 		if (wasFullCharge) {
-			// 满蓄瞬间：弹性向外盛放（15px -> 23px），把准星正中央撑开成一片绝对通透的瞄准视窗！
-			float spring = easeOutBack(Mth.clamp(bloomTime / 0.28F, 0.0F, 1.0F));
-			float breathe = Mth.sin(bloomTime * 3.2F) * 0.9F;
+			// 满蓄瞬间：弹性向外盛放（15px -> 23px），并伴随疾风初速甩旋 + 轻快优雅的高速自转（约 150°/秒）
+			float spring = easeOutBack(Mth.clamp(bloomTime / 0.26F, 0.0F, 1.0F));
+			float breathe = Mth.sin(bloomTime * 4.5F) * 0.9F;
 			radius = 15.0F + spring * 8.0F + breathe;
-			// 满蓄后缓缓优雅旋转（~18°/秒）
-			rotationRad = 0.95F + bloomTime * 0.32F;
+			float burstKick = easeOutCubic(Mth.clamp(bloomTime / 0.35F, 0.0F, 1.0F)) * 1.45F;
+			rotationRad = 0.95F + burstKick + bloomTime * 2.65F;
 			petalScale = 0.42F + spring * 0.10F;
 		} else {
-			// 蓄力过程：从外缘（36px）旋转收束至内环（15px），像相机光圈一样聚焦
+			// 蓄力过程：从外缘（36px）加速旋转收束至内环（15px），像相机光圈一样聚焦
 			radius = Mth.lerp(easeCharge, 36.0F, 15.0F);
-			rotationRad = easeCharge * 0.95F;
+			rotationRad = easeCharge * 1.35F;
 			petalScale = Mth.lerp(easeCharge, 0.28F, 0.42F);
 		}
 
