@@ -23,15 +23,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 
 /**
  * 「五核五派」3D 空间纵深实时粒子物理引擎（全局视锥箭气力场版）：
  * - 直接接入 26.3 ParticleEngine 全局活跃粒子队列，彻底解决连射时前几箭残留树叶遮挡视野的问题：
  *   1. 本模组生成的 FallingParticle（树叶花瓣）寿命从原版 15 秒（300 tick）裁剪至优雅的 ~6 秒（112..128 tick）；
  *   2. 满蓄瞬间扫描眼前整个视锥通道内的全部活跃粒子（包含前几箭残留树叶、箭尾花瓣与队友花瓣），全部按当前核心物理法则一扫而空；
- *   3. 满蓄瞄准并转动视角时，准星前方自动维持半径 1.15m 的无形「箭气切风通道」，实时把任何飘入或扫入准星的旧花瓣丝滑分流排开；
+ *   3. 满蓄瞄准并转动视角时，准星前方自动维持半径 0.96m 的无形「箭气切风通道」，实时把任何飘入或扫入准星的旧花瓣丝滑分流排开，同时豁免本轮 3D 奇观粒子；
  *   4. 松弓射箭的刹那引爆「离弦箭风尾流」，顺箭矢方向螺旋卷走周围残余花瓣，给下一箭腾出澄澈视野！
  */
 public final class BlossomVortexClientManager {
@@ -45,6 +48,13 @@ public final class BlossomVortexClientManager {
 	private static final int TARGET_LEAF_LIFETIME_TICKS = 120;
 
 	private static final List<TrackedParticle> TRACKED = new ArrayList<>();
+	/**
+	 * 本轮满蓄 3D 纵深奇观粒子「豁免标记集合」：
+	 * - 本轮满蓄爆发（ModClientNetworking）及维持期新刷出的外围 3D 奇观粒子记入此集合，
+	 *   绝对不受本轮满蓄强吹/时停瀑布/黑洞吞噬的误伤，100% 保留五核史诗视觉！
+	 * - 松弓放箭或开启新一轮蓄力时自动清空集合，因此下一箭满蓄时前几箭遗留的旧花瓣会被彻底清除！
+	 */
+	private static final Set<Particle> CURRENT_SHOT_SPECTACLE = Collections.newSetFromMap(new IdentityHashMap<>());
 
 	private static boolean wasDrawing = false;
 	private static boolean fullTriggered = false;
@@ -59,7 +69,24 @@ public final class BlossomVortexClientManager {
 	private BlossomVortexClientManager() {}
 
 	/**
-	 * 供 ModClientNetworking 与本类共用的受控粒子生成入口：
+	 * 供本轮满蓄 3D 纵深奇观（ModClientNetworking 满蓄爆发环 & 维持期外环）专用的受控粒子生成入口：
+	 * 自动裁剪树叶寿命至 ~6 秒，并赋予「本轮满蓄豁免标记」，确保不被本轮清屏气流/黑洞/瀑布误伤！
+	 */
+	public static Particle spawnSpectacleParticle(
+			Minecraft client,
+			ParticleOptions options,
+			Vec3 pos,
+			Vec3 vel
+	) {
+		Particle p = spawnManagedParticle(client, options, pos, vel, false);
+		if (p != null) {
+			CURRENT_SHOT_SPECTACLE.add(p);
+		}
+		return p;
+	}
+
+	/**
+	 * 供普通蓄力聚能粒子使用的受控粒子生成入口：
 	 * 自动将 FallingParticle（树叶花瓣）寿命从原版 15 秒裁剪至约 6 秒（112..128 ticks），并登记纳管。
 	 */
 	public static Particle spawnManagedParticle(
@@ -88,6 +115,7 @@ public final class BlossomVortexClientManager {
 		Player player = client.player;
 		if (level == null || player == null) {
 			TRACKED.clear();
+			CURRENT_SHOT_SPECTACLE.clear();
 			wasDrawing = false;
 			fullTriggered = false;
 			postFullTicks = 0;
@@ -96,13 +124,15 @@ public final class BlossomVortexClientManager {
 		}
 
 		TRACKED.removeIf(tp -> tp.particle == null || !tp.particle.isAlive());
+		CURRENT_SHOT_SPECTACLE.removeIf(p -> p == null || !p.isAlive());
 
 		boolean drawing = player.isUsingItem()
 				&& player.getUseItem().getItem() instanceof FallingBlossomBowItem;
 		RandomSource rand = level.getRandom();
 
 		if (!drawing) {
-			// 松弓射箭刹那：如果刚才已蓄力（>= 45%），顺箭矢方向爆发「离弦箭风尾流」卷飞眼前残余花瓣！
+			// 放箭前先解除本轮豁免，让离弦箭风尾流顺势将周围残余花瓣卷飞，同时确保下一箭不残留旧豁免！
+			CURRENT_SHOT_SPECTACLE.clear();
 			if (wasDrawing && lastPullRatio >= 0.45F) {
 				triggerReleaseArrowWake(client, lastCore, lastEye, lastForward, lastRight, lastUp, lastPullRatio, rand);
 			}
@@ -135,6 +165,9 @@ public final class BlossomVortexClientManager {
 		lastUp = up;
 
 		if (usedTicks < requiredTicks) {
+			if (fullTriggered || usedTicks <= 2) {
+				CURRENT_SHOT_SPECTACLE.clear();
+			}
 			fullTriggered = false;
 			postFullTicks = 0;
 			spawnGatheringByCore(client, activeCore, eye, forward, right, up, usedTicks, requiredTicks, rand);
@@ -142,6 +175,9 @@ public final class BlossomVortexClientManager {
 			if (!fullTriggered) {
 				fullTriggered = true;
 				postFullTicks = 0;
+				// 注意：此处严禁清空 CURRENT_SHOT_SPECTACLE！
+				// 若服务端 FULL_CHARGE 同步包比客户端 END_CLIENT_TICK 早半拍到达，本轮 3D 纵深环粒子已登记豁免，
+				// 清空操作已由「放箭解除」与「新拉弓 usedTicks <= 2」严格保障，彻底杜绝单机/联机时序竞态误伤！
 				playCoreFullChargeAudio(level, player, activeCore);
 				triggerCoreClearingBurst(client, activeCore, eye, forward, right, up, rand);
 			} else {
@@ -169,6 +205,7 @@ public final class BlossomVortexClientManager {
 			double minAlong,
 			double maxAlong,
 			double maxPerpRadius,
+			boolean skipCurrentSpectacle,
 			SightlineParticleVisitor visitor
 	) {
 		ParticleEngineAccessor engineAcc = (ParticleEngineAccessor) client.particleEngine;
@@ -178,12 +215,12 @@ public final class BlossomVortexClientManager {
 			Queue<Particle> queue = ((ParticleGroupAccessor) group).floralShadow$getGroupParticles();
 			for (Particle p : queue) {
 				idx++;
-				visitIfInSightline(p, eye, forward, minAlong, maxAlong, maxPerpRadius, idx, visitor);
+				visitIfInSightline(p, eye, forward, minAlong, maxAlong, maxPerpRadius, skipCurrentSpectacle, idx, visitor);
 			}
 		}
 		for (Particle p : engineAcc.floralShadow$getParticlesToAdd()) {
 			idx++;
-			visitIfInSightline(p, eye, forward, minAlong, maxAlong, maxPerpRadius, idx, visitor);
+			visitIfInSightline(p, eye, forward, minAlong, maxAlong, maxPerpRadius, skipCurrentSpectacle, idx, visitor);
 		}
 	}
 
@@ -194,10 +231,14 @@ public final class BlossomVortexClientManager {
 			double minAlong,
 			double maxAlong,
 			double maxPerpRadius,
+			boolean skipCurrentSpectacle,
 			int idx,
 			SightlineParticleVisitor visitor
 	) {
 		if (p == null || !p.isAlive() || p instanceof TerrainParticle) {
+			return;
+		}
+		if (skipCurrentSpectacle && CURRENT_SHOT_SPECTACLE.contains(p)) {
 			return;
 		}
 		ParticleAccessor acc = (ParticleAccessor) p;
@@ -382,14 +423,14 @@ public final class BlossomVortexClientManager {
 
 		switch (core) {
 			case SLUMBER -> {
-				// 眠花种第 1 幕：全局视锥内全部花瓣与紫雾（含前几箭残瓣！）瞬间时间冻结定格 4 tick！
-				forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.75, (p, acc, rel, along, perp, dist, idx) ->
+				// 眠花种第 1 幕：全局视锥内旧花瓣与聚能紫雾瞬间时间冻结定格 4 tick（豁免本轮刚刷出的 3D 土星星环！）
+				forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.75, true, (p, acc, rel, along, perp, dist, idx) ->
 						p.setParticleSpeed(0.0, 0.0, 0.0)
 				);
 			}
 			case ORCHID -> {
-				// 幽兰魄：全局视锥内全部兰瓣、残叶与流萤化作左右巨翼，齐振翅向两侧与上方优雅奔涌！
-				forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.70, (p, acc, rel, along, perp, dist, idx) -> {
+				// 幽兰魄：全局视锥内聚能兰瓣、前几箭残叶与流萤化作左右巨翼齐振翅散舞（豁免本轮 3 米华盖与水镜环！）
+				forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.70, true, (p, acc, rel, along, perp, dist, idx) -> {
 					double sideSign = rel.dot(right) >= 0.0 ? 1.0 : -1.0;
 					double boost = 1.0 + (1.0 - dist / 1.70) * 0.55;
 					Vec3 wingVel = right.scale(sideSign * (0.36 + rand.nextDouble() * 0.16) * boost)
@@ -402,8 +443,8 @@ public final class BlossomVortexClientManager {
 				});
 			}
 			case SUN_EMBER -> {
-				// 逐阳烬：全局视锥内所有残叶与烈焰被白金冲击波向四周高速推开/汽化 + 18 格锐利太阳瞄准射线！
-				forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.70, (p, acc, rel, along, perp, dist, idx) -> {
+				// 逐阳烬：全局视锥内旧残叶与中心聚焦烈焰被白金冲击波推散汽化（豁免本轮太阳电磁炮加速环！）
+				forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.70, true, (p, acc, rel, along, perp, dist, idx) -> {
 					Vec3 radial = dist > 0.04
 							? perp.scale(1.0 / dist)
 							: right.scale(Math.cos(idx * 2.39996)).add(up.scale(Math.sin(idx * 2.39996)));
@@ -413,21 +454,26 @@ public final class BlossomVortexClientManager {
 						shortenLifetime(p, acc, 3);
 					}
 				});
-				// 18 格锐利白金太阳指引激光束（偏准星下缘 0.09m，持续 7 tick，绝不挡视野）
 				DustColorTransitionOptions laserDot = new DustColorTransitionOptions(0xFFFFFF, core.primaryColor(), 0.48F);
 				for (int i = 1; i <= 30; i++) {
 					double d = 1.3 + i * 0.58;
 					Vec3 lp = eye.add(forward.scale(d)).add(up.scale(-0.09));
 					Particle p = client.particleEngine.createParticle(laserDot, lp.x, lp.y, lp.z, 0.0, 0.0, 0.0);
-					if (p != null) p.setLifetime(7);
+					if (p != null) {
+						p.setLifetime(7);
+						CURRENT_SHOT_SPECTACLE.add(p);
+					}
 					if (i % 3 == 0) {
 						Particle sp = client.particleEngine.createParticle(ParticleTypes.END_ROD, lp.x, lp.y, lp.z, 0.0, 0.004, 0.0);
-						if (sp != null) sp.setLifetime(6);
+						if (sp != null) {
+							sp.setLifetime(6);
+							CURRENT_SHOT_SPECTACLE.add(sp);
+						}
 					}
 				}
 			}
 			case WITHER_CURSE -> {
-				// 枯荣咒：全局视锥内所有黑烟、怨气与前几箭残留花瓣全被弓尖深渊奇点疯狂吸入吞噬抽成真空！
+				// 枯荣咒：全局视锥内旧花瓣与黑烟全被弓尖深渊奇点狂吸吞噬（严格豁免本轮刚展开的巨型深渊五芒星法阵！）
 				Vec3 singularity = eye.add(forward.scale(1.15)).add(right.scale(0.46)).add(up.scale(-0.18));
 				implodeSightlineParticlesToSingularity(client, eye, forward, singularity);
 			}
@@ -461,28 +507,27 @@ public final class BlossomVortexClientManager {
 				double spin = usedTicks * 0.50;
 				for (int arm = 0; arm < 2; arm++) {
 					double depth = 1.95 + ((usedTicks * 0.22 + arm * 1.35) % 2.75);
-					double radius = 1.24 + (depth - 1.95) * 0.18;
+					double radius = 1.08 + (depth - 1.95) * 0.18;
 					double angle = spin + arm * Math.PI + depth * 1.35;
 					Vec3 radial = right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
 					Vec3 tangent = right.scale(-Math.sin(angle)).add(up.scale(Math.cos(angle)));
 					Vec3 pos = eye.add(forward.scale(depth)).add(radial.scale(radius));
 					Vec3 vel = tangent.scale(0.15).add(forward.scale(0.10));
-					spawnManagedParticle(client, petal, pos, vel, false);
+					spawnSpectacleParticle(client, petal, pos, vel);
 					if (usedTicks % 2 == 0) {
-						spawnManagedParticle(client, glow, pos, vel.scale(0.75), false);
+						spawnSpectacleParticle(client, glow, pos, vel.scale(0.75));
 					}
 				}
 			}
 			case SLUMBER -> {
 				if (postTicks <= 4) {
-					forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.75, (p, acc, rel, along, perp, dist, idx) ->
+					forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.75, true, (p, acc, rel, along, perp, dist, idx) ->
 							p.setParticleSpeed(0.0, 0.0, 0.0)
 					);
 					return;
 				}
 				if (postTicks <= 12) {
-					// 解冻揭幕：全视锥旧花瓣与梦雾如银瀑向下方/两侧优雅倾泻退场！
-					forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.65, (p, acc, rel, along, perp, dist, idx) -> {
+					forEachSightlineParticle(client, eye, forward, 0.2, 8.0, 1.65, true, (p, acc, rel, along, perp, dist, idx) -> {
 						double side = rel.dot(right) >= 0.0 ? 1.0 : -1.0;
 						Vec3 drop = up.scale(-0.30 - rand.nextDouble() * 0.08).add(right.scale(side * 0.16));
 						p.setParticleSpeed(drop.x, drop.y, drop.z);
@@ -492,12 +537,11 @@ public final class BlossomVortexClientManager {
 					maintainSightlineSplitChannel(client, core, eye, forward, right, up);
 				}
 
-				// 前方 2.2m ~ 4.8m 持续反向慢旋的 2 道倾斜土星银河星环
 				ColorParticleOption purplePetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, core.primaryColorArgb());
 				ColorParticleOption pinkPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, SLUMBER_PINK_PETAL);
 				DustColorTransitionOptions starDust = new DustColorTransitionOptions(0xFFF3D6, core.glowColor(), 1.05F);
 				double[] depths = {2.25, 3.85};
-				double[] radii = {1.32, 1.62};
+				double[] radii = {1.22, 1.56};
 				double[] tilts = {0.48, -0.46};
 				for (int ring = 0; ring < 2; ring++) {
 					double dirSign = ring == 0 ? 1.0 : -1.0;
@@ -510,19 +554,19 @@ public final class BlossomVortexClientManager {
 						Vec3 radial = right.scale(Math.cos(a)).add(tiltedUp.scale(Math.sin(a)));
 						Vec3 tangent = right.scale(-Math.sin(a) * dirSign).add(tiltedUp.scale(Math.cos(a) * dirSign));
 						Vec3 pos = center.add(radial.scale(radii[ring]));
-						if (pos.subtract(eye).cross(forward).length() >= 1.18) {
-							spawnManagedParticle(client, k == 0 ? purplePetal : pinkPetal, pos, tangent.scale(0.09), false);
-							spawnManagedParticle(client, starDust, pos, tangent.scale(0.06), false);
+						if (pos.subtract(eye).cross(forward).length() >= 1.02) {
+							spawnSpectacleParticle(client, k == 0 ? purplePetal : pinkPetal, pos, tangent.scale(0.09));
+							spawnSpectacleParticle(client, starDust, pos, tangent.scale(0.06));
 						}
 					}
 				}
 				if (usedTicks % 4 == 0) {
 					double a = rand.nextDouble() * Math.PI * 2.0;
 					Vec3 pos = eye.add(forward.scale(2.8 + rand.nextDouble() * 1.6))
-							.add(right.scale(Math.cos(a) * 1.50)).add(up.scale(Math.sin(a) * 1.30));
-					spawnManagedParticle(client, ParticleTypes.WITCH, pos, up.scale(-0.025), false);
+							.add(right.scale(Math.cos(a) * 1.45)).add(up.scale(Math.sin(a) * 1.25));
+					spawnSpectacleParticle(client, ParticleTypes.WITCH, pos, up.scale(-0.025));
 					if (usedTicks % 8 == 0) {
-						client.particleEngine.createParticle(ParticleTypes.NOTE, pos.x, pos.y, pos.z, 0.72 + rand.nextDouble() * 0.22, 0.02, 0.0);
+						spawnSpectacleParticle(client, ParticleTypes.NOTE, pos, new Vec3(0.72 + rand.nextDouble() * 0.22, 0.02, 0.0));
 					}
 				}
 			}
@@ -533,23 +577,23 @@ public final class BlossomVortexClientManager {
 				DustColorTransitionOptions aquaDust = new DustColorTransitionOptions(0xF0FEFF, core.primaryColor(), 1.0F);
 				for (int s = -1; s <= 1; s += 2) {
 					double t = ((usedTicks * 0.14) % 1.0);
-					double rx = s * (1.24 + t * 0.92);
+					double rx = s * (1.12 + t * 0.92);
 					double ry = Math.sin(t * Math.PI) * 0.95 * ((usedTicks % 2 == 0) ? 1.0 : -0.82);
 					double depth = 2.0 + t * 2.4;
 					Vec3 pos = eye.add(forward.scale(depth)).add(right.scale(rx)).add(up.scale(ry));
 					Vec3 vel = right.scale(s * 0.07).add(up.scale(0.055)).add(forward.scale(0.06));
-					spawnManagedParticle(client, (usedTicks % 3 == 0) ? whitePetal : cyanPetal, pos, vel, false);
-					spawnManagedParticle(client, ParticleTypes.GLOW, pos, vel.scale(0.85), false);
+					spawnSpectacleParticle(client, (usedTicks % 3 == 0) ? whitePetal : cyanPetal, pos, vel);
+					spawnSpectacleParticle(client, ParticleTypes.GLOW, pos, vel.scale(0.85));
 				}
 				if (postTicks % 8 == 0) {
 					double d = 2.1 + ((postTicks / 8) % 3) * 1.15;
-					double r = 1.22 + ((postTicks / 8) % 3) * 0.28;
+					double r = 1.10 + ((postTicks / 8) % 3) * 0.28;
 					Vec3 c = eye.add(forward.scale(d));
 					for (int i = 0; i < 16; i++) {
 						double a = (Math.PI * 2.0 * i) / 16.0;
 						Vec3 radial = right.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
 						Vec3 p = c.add(radial.scale(r));
-						spawnManagedParticle(client, aquaDust, p, radial.scale(0.035).add(forward.scale(0.11)), false);
+						spawnSpectacleParticle(client, aquaDust, p, radial.scale(0.035).add(forward.scale(0.11)));
 					}
 				}
 			}
@@ -558,7 +602,7 @@ public final class BlossomVortexClientManager {
 				ColorParticleOption goldPetal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, core.primaryColorArgb());
 				DustColorTransitionOptions hotGold = new DustColorTransitionOptions(0xFFFFFF, core.primaryColor(), sunInDaylight ? 1.15F : 0.90F);
 				double[] depths = {1.90, 3.65, 5.40};
-				double[] radii = {1.56, 1.32, 1.18};
+				double[] radii = {1.50, 1.22, 0.98};
 				int ringIdx = usedTicks % 3;
 				double baseA = usedTicks * (sunInDaylight ? 0.62 : 0.30);
 				Vec3 c = eye.add(forward.scale(depths[ringIdx]));
@@ -568,19 +612,19 @@ public final class BlossomVortexClientManager {
 					Vec3 tangent = right.scale(-Math.sin(a)).add(up.scale(Math.cos(a)));
 					Vec3 pos = c.add(radial.scale(radii[ringIdx]));
 					Vec3 vel = forward.scale(0.18).add(tangent.scale(0.08));
-					spawnManagedParticle(client, hotGold, pos, vel, false);
+					spawnSpectacleParticle(client, hotGold, pos, vel);
 					if (k % 2 == 0) {
-						spawnManagedParticle(client, goldPetal, pos, vel.scale(0.9), false);
+						spawnSpectacleParticle(client, goldPetal, pos, vel.scale(0.9));
 					}
 					if (sunInDaylight && k == 0) {
-						spawnManagedParticle(client, ParticleTypes.FLAME, pos, forward.scale(0.15), false);
+						spawnSpectacleParticle(client, ParticleTypes.FLAME, pos, forward.scale(0.15));
 					}
 				}
 				if (usedTicks % 2 == 0) {
 					double a = rand.nextDouble() * Math.PI * 2.0;
 					Vec3 pos = eye.add(forward.scale(2.2 + rand.nextDouble() * 2.8))
-							.add(right.scale(Math.cos(a) * 1.28)).add(up.scale(Math.sin(a) * 1.28));
-					spawnManagedParticle(client, ParticleTypes.END_ROD, pos, forward.scale(0.20), false);
+							.add(right.scale(Math.cos(a) * 1.18)).add(up.scale(Math.sin(a) * 1.18));
+					spawnSpectacleParticle(client, ParticleTypes.END_ROD, pos, forward.scale(0.20));
 				}
 			}
 			case WITHER_CURSE -> {
@@ -601,20 +645,20 @@ public final class BlossomVortexClientManager {
 					double a = spin + usedTicks * 0.42 + k * (Math.PI * 2.0 / 3.0);
 					Vec3 radial = right.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
 					Vec3 tangent = right.scale(Math.sin(a)).add(up.scale(-Math.cos(a)));
-					Vec3 p1 = cNear.add(radial.scale(1.42));
-					spawnManagedParticle(client, abyssRune, p1, tangent.scale(0.06), false);
+					Vec3 p1 = cNear.add(radial.scale(1.36));
+					spawnSpectacleParticle(client, abyssRune, p1, tangent.scale(0.06));
 					if (k == 0) {
-						spawnManagedParticle(client, darkPetal, cFar.add(radial.scale(1.72)), tangent.scale(0.07), false);
+						spawnSpectacleParticle(client, darkPetal, cFar.add(radial.scale(1.68)), tangent.scale(0.07));
 					}
 				}
 				int v = usedTicks % 5;
 				double va = spin + (Math.PI * 2.0 * v) / 5.0;
 				Vec3 vDir = right.scale(Math.cos(va)).add(up.scale(Math.sin(va)));
-				Vec3 vPos = cNear.add(vDir.scale(1.46));
-				spawnManagedParticle(client, ParticleTypes.SOUL_FIRE_FLAME, vPos, up.scale(0.04).add(forward.scale(0.03)), false);
-				spawnManagedParticle(client, soulEdge, vPos, vDir.scale(0.03), false);
+				Vec3 vPos = cNear.add(vDir.scale(1.42));
+				spawnSpectacleParticle(client, ParticleTypes.SOUL_FIRE_FLAME, vPos, up.scale(0.04).add(forward.scale(0.03)));
+				spawnSpectacleParticle(client, soulEdge, vPos, vDir.scale(0.03));
 				if (usedTicks % 6 == 0) {
-					client.particleEngine.createParticle(ParticleTypes.SOUL, vPos.x, vPos.y, vPos.z, 0.0, 0.05, 0.0);
+					spawnSpectacleParticle(client, ParticleTypes.SOUL, vPos, new Vec3(0.0, 0.05, 0.0));
 				}
 			}
 		}
@@ -633,14 +677,13 @@ public final class BlossomVortexClientManager {
 			RandomSource rand
 	) {
 		double strength = 0.28 + pullRatio * 0.34;
-		forEachSightlineParticle(client, eye, forward, 0.15, 7.0, 2.25, (p, acc, rel, along, perp, dist, idx) -> {
+		forEachSightlineParticle(client, eye, forward, 0.15, 7.0, 2.25, false, (p, acc, rel, along, perp, dist, idx) -> {
 			Vec3 radial = dist > 0.05
 					? perp.scale(1.0 / dist)
 					: right.scale(Math.cos(idx * 2.39996)).add(up.scale(Math.sin(idx * 2.39996)));
 			Vec3 swirl = forward.cross(radial).normalize();
 			double proximity = 1.0 - Math.min(1.0, dist / 2.25);
 
-			// 顺着箭矢射出方向高速螺旋推卷并向外排开，彻底清出下一箭的澄澈舞台！
 			Vec3 wakeVel = forward.scale(strength * (0.85 + proximity * 0.75))
 					.add(radial.scale(strength * (0.65 + proximity * 0.55)))
 					.add(swirl.scale(strength * 0.32 * (core == FlowerCoreType.WITHER_CURSE ? -1.0 : 1.0)))
@@ -649,7 +692,7 @@ public final class BlossomVortexClientManager {
 		});
 	}
 
-	// ==================== 动态「箭气切风通道」（满蓄转视角实时推开一切挡路花瓣！） ====================
+	// ==================== 动态「箭气切风通道」（保护本轮 3D 环的同时，实时推开一切挡路旧花瓣！） ====================
 
 	private static void maintainSightlineSplitChannel(
 			Minecraft client,
@@ -659,8 +702,8 @@ public final class BlossomVortexClientManager {
 			Vec3 right,
 			Vec3 up
 	) {
-		final double channelRadius = 1.15;
-		forEachSightlineParticle(client, eye, forward, 0.25, 7.5, channelRadius, (p, acc, rel, along, perp, dist, idx) -> {
+		final double channelRadius = 0.96;
+		forEachSightlineParticle(client, eye, forward, 0.25, 7.5, channelRadius, true, (p, acc, rel, along, perp, dist, idx) -> {
 			Vec3 radial = dist > 0.04
 					? perp.scale(1.0 / dist)
 					: right.scale(Math.cos(idx * 2.39996)).add(up.scale(Math.sin(idx * 2.39996)));
@@ -688,7 +731,7 @@ public final class BlossomVortexClientManager {
 	private static void implodeSightlineParticlesToSingularity(
 			Minecraft client, Vec3 eye, Vec3 forward, Vec3 singularity
 	) {
-		forEachSightlineParticle(client, eye, forward, 0.15, 8.0, 2.0, (p, acc, rel, along, perp, dist, idx) -> {
+		forEachSightlineParticle(client, eye, forward, 0.15, 8.0, 2.0, true, (p, acc, rel, along, perp, dist, idx) -> {
 			Vec3 pPos = new Vec3(acc.floralShadow$getX(), acc.floralShadow$getY(), acc.floralShadow$getZ());
 			Vec3 toCore = singularity.subtract(pPos);
 			double d = toCore.length();
@@ -707,8 +750,8 @@ public final class BlossomVortexClientManager {
 	private static void blowSightlineParticlesOutward(
 			Minecraft client, Vec3 eye, Vec3 forward, Vec3 right, Vec3 up, RandomSource rand, boolean strongBurst
 	) {
-		double clearRadius = strongBurst ? 1.72 : 1.15;
-		forEachSightlineParticle(client, eye, forward, 0.20, 8.0, clearRadius, (p, acc, rel, along, perp, dist, idx) -> {
+		double clearRadius = strongBurst ? 1.72 : 0.96;
+		forEachSightlineParticle(client, eye, forward, 0.20, 8.0, clearRadius, true, (p, acc, rel, along, perp, dist, idx) -> {
 			Vec3 radialDir = dist > 0.04
 					? perp.scale(1.0 / dist)
 					: right.scale(Math.cos(idx * 2.39996)).add(up.scale(Math.sin(idx * 2.39996)));
