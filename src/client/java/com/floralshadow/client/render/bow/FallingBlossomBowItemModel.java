@@ -15,6 +15,7 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ItemOwner;
@@ -92,9 +93,14 @@ public final class FallingBlossomBowItemModel implements ItemModel {
 			pullProgress = Mth.clamp(smoothTicks / Math.max(1, requiredTicks), 0.0F, 1.0F);
 		}
 
+		boolean sunInDaylight = true;
+		if (activeCore == FlowerCoreType.SUN_EMBER && level != null && owner != null) {
+			sunInDaylight = FallingBlossomBowItem.isInSunlight(level, BlockPos.containing(owner.position()));
+		}
+
 		float animTimeSec = (System.nanoTime() % 1_000_000_000_000L) / 1_000_000_000.0F;
 		BowRenderState bowState = new BowRenderState(
-				activeCore, socketedCore, withered, depleted, drawing, pullProgress, animTimeSec, displayContext
+				activeCore, socketedCore, withered, depleted, drawing, pullProgress, sunInDaylight, animTimeSec, displayContext
 		);
 
 		layer.setExtents(this.extents);

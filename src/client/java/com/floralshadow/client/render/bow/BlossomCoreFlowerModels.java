@@ -11,17 +11,18 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 
 /**
- * M3-A1 双标杆专属 3D 旋转盛放主花 & 半透明浮空能量体模型库：
- * 1. RedthornRoseModel：双层交错 10 瓣 0.18 轻薄曲面立体血玫瑰 + 鎏金花萼 + 发光花蕊（待机慢旋，拉弓两层错角丝滑盛放，枯萎垂落停转！）；
- * 2. WitherCurseFlowerModel：6 片锐利锯齿黑紫凋零尖瓣玫瑰 + 背后 45° 镂空炭黑/灵魂青「破损菱形禁术法阵框」（与花朵反向逆旋，满蓄向内骤然咬合！）；
- * 3. WitherTranslucentAuraModel：半透明电光灵魂青材质层——2 枚脱离弓体围绕上下弓梢做 3D 螺旋公转的菱形魂晶 + 禁术菱框 4 尖角发光符文石！
+ * 五大花神核心专属 3D 旋转盛放主花 & 半透明能量构件全套模型库（M3-A2 圆满版）：
+ * 1. 🌹 红棘心：RedthornRoseModel（双层 10 瓣曲面旋转盛放血玫瑰）
+ * 2. 🥀 眠花种：SlumberFlowerModel（12 瓣立体绒球星花 + 弯月弓梢物理摇摆星辰流苏吊坠）+ SlumberStarRingsModel（双 ±28° 倾斜反向自转半透明土星星环）
+ * 3. 🪷 幽兰魄：OrchidFlowerModel（非圆形三层展翼 3D 蝴蝶兰 + 悬浮自转水滴晶坠）+ OrchidTranslucentWingsModel（弓背两对半透明发光蝴蝶兰轻纱光翼）
+ * 4. 🌻 逐阳烬：SunEmberFlowerModel（12 瓣旋转向日葵 + 昼夜变速镂空八芒鎏金日冕仪外环）+ SunEmberCoronaGlowModel（炽白日核与白天耀斑光轮）
+ * 5. 🥀 枯荣咒：WitherCurseFlowerModel（6 瓣锯齿暗黑凋零玫瑰 + 背后逆旋 45° 禁术菱框）+ WitherTranslucentAuraModel（弓梢悬空公转灵魂青魂晶 + 4 符文石）
  */
 public final class BlossomCoreFlowerModels {
 	private BlossomCoreFlowerModels() {}
 
 	// ==========================================================================
-	// 1. 🌹 红棘心：双层交错 10 瓣 3D 旋转盛放立体玫瑰
-	//    主花枢轴位于弓背神龛 (-2.65, 0, 0)，花盘面向弓背外侧 (-X) 并绕 X 轴丝滑自转！
+	// 1. 🌹 红棘心：双层交错 10 瓣 3D 旋转盛放立体血玫瑰
 	// ==========================================================================
 	public static final class RedthornRoseModel extends Model<BowRenderState> {
 		private final ModelPart flowerHub;
@@ -43,14 +44,11 @@ public final class BlossomCoreFlowerModels {
 			MeshDefinition mesh = new MeshDefinition();
 			PartDefinition root = mesh.getRoot();
 
-			// 花朵旋转总枢轴：位于加厚神龛正前方 (-3.05, 0, 0)，比例饱满精致
 			PartDefinition hub = root.addOrReplaceChild("flower_hub",
-					CubeListBuilder.create()
-							.texOffs(64, 0).addBox(-0.45F, -0.78F, -0.78F, 0.78F, 1.56F, 1.56F),
+					CubeListBuilder.create().texOffs(64, 0).addBox(-0.45F, -0.78F, -0.78F, 0.78F, 1.56F, 1.56F),
 					PartPose.offset(-3.05F, 0.0F, 0.0F)
 			);
 
-			// 5 片尖锐青金立体花萼
 			for (int i = 0; i < 5; i++) {
 				float ang = (float) (Math.PI * 2.0 * i / 5.0 + 0.314);
 				PartDefinition calyxRing = hub.addOrReplaceChild("calyx_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
@@ -60,7 +58,6 @@ public final class BlossomCoreFlowerModels {
 				);
 			}
 
-			// 发光鎏金立体花蕊芯
 			hub.addOrReplaceChild("stamen",
 					CubeListBuilder.create()
 							.texOffs(64, 32).addBox(-1.15F, -0.58F, -0.58F, 1.15F, 1.16F, 1.16F)
@@ -68,35 +65,28 @@ public final class BlossomCoreFlowerModels {
 					PartPose.ZERO
 			);
 
-			// 外层 5 片宽阔曲面天鹅绒绯红花瓣（每片由「宽弧基瓣 + 尖端外翻卷边」双段 0.18 薄片构成！）
 			for (int i = 0; i < 5; i++) {
 				float ang = (float) (Math.PI * 2.0 * i / 5.0);
 				PartDefinition ring = hub.addOrReplaceChild("outer_ring_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
 				PartDefinition petal = ring.addOrReplaceChild("petal",
-						CubeListBuilder.create()
-								.texOffs(96, 0).addBox(-0.18F, 0.15F, -0.95F, 0.18F, 2.25F, 1.90F),
+						CubeListBuilder.create().texOffs(96, 0).addBox(-0.18F, 0.15F, -0.95F, 0.18F, 2.25F, 1.90F),
 						PartPose.offset(-0.25F, 0.35F, 0.0F)
 				);
-				// 花瓣尖端优雅外翻卷边（呈现真实玫瑰立体弧度！）
 				petal.addOrReplaceChild("tip_curl",
-						CubeListBuilder.create()
-								.texOffs(96, 0).addBox(-0.16F, 0.0F, -0.78F, 0.16F, 1.15F, 1.56F),
+						CubeListBuilder.create().texOffs(96, 0).addBox(-0.16F, 0.0F, -0.78F, 0.16F, 1.15F, 1.56F),
 						PartPose.offsetAndRotation(0.0F, 2.25F, 0.0F, 0.0F, 0.0F, -0.44F)
 				);
 			}
 
-			// 内层 5 片交错高光娇粉花瓣（相位错开 36°！）
 			for (int i = 0; i < 5; i++) {
 				float ang = (float) (Math.PI * 2.0 * i / 5.0 + Math.PI / 5.0);
 				PartDefinition ring = hub.addOrReplaceChild("inner_ring_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
 				PartDefinition petal = ring.addOrReplaceChild("petal",
-						CubeListBuilder.create()
-								.texOffs(0, 32).addBox(-0.16F, 0.10F, -0.72F, 0.16F, 1.85F, 1.44F),
+						CubeListBuilder.create().texOffs(0, 32).addBox(-0.16F, 0.10F, -0.72F, 0.16F, 1.85F, 1.44F),
 						PartPose.offset(-0.48F, 0.22F, 0.0F)
 				);
 				petal.addOrReplaceChild("tip_curl",
-						CubeListBuilder.create()
-								.texOffs(0, 32).addBox(-0.14F, 0.0F, -0.56F, 0.14F, 0.90F, 1.12F),
+						CubeListBuilder.create().texOffs(0, 32).addBox(-0.14F, 0.0F, -0.56F, 0.14F, 0.90F, 1.12F),
 						PartPose.offsetAndRotation(0.0F, 1.85F, 0.0F, 0.0F, 0.0F, -0.34F)
 				);
 			}
@@ -107,12 +97,10 @@ public final class BlossomCoreFlowerModels {
 		@Override
 		public void setupAnim(BowRenderState state) {
 			this.resetPose();
-
 			float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
 			float bloom = pull * pull * (3.0F - 2.0F * pull);
 
 			if (state.withered()) {
-				// 枯萎态：停转、花瓣无力向内合拢下垂萎靡！
 				this.flowerHub.xRot = 0.25F;
 				this.flowerHub.y = -0.35F;
 				for (int i = 0; i < 5; i++) {
@@ -122,7 +110,6 @@ public final class BlossomCoreFlowerModels {
 				return;
 			}
 
-			// 待机优雅慢旋 → 拉弓加速旋舞（丝滑无断层！）
 			float speed = state.drawing() ? (1.15F + bloom * 2.85F) : 0.72F;
 			this.flowerHub.xRot = state.animTimeSec() * speed;
 			this.flowerHub.x = -3.05F - bloom * 0.45F;
@@ -131,8 +118,6 @@ public final class BlossomCoreFlowerModels {
 			this.flowerHub.zScale = 1.15F;
 
 			float breath = Mth.sin(state.animTimeSec() * 2.6F) * 0.05F;
-			// 注意：zRot = 0 时花瓣垂直向外展开 (90° 扁平)；zRot 越大越向前合拢成花苞！
-			// 待机含苞 (外瓣 0.95 rad ≈ 54°, 内瓣 1.18 rad ≈ 68°) → 满蓄华丽怒放 (外瓣 0.28 rad ≈ 16°, 内瓣 0.54 rad ≈ 31°)!
 			float outerAngle = Mth.lerp(bloom, 0.96F, 0.26F) + breath;
 			float innerAngle = Mth.lerp(bloom, 1.18F, 0.52F) + breath * 0.8F;
 			for (int i = 0; i < 5; i++) {
@@ -148,7 +133,584 @@ public final class BlossomCoreFlowerModels {
 	}
 
 	// ==========================================================================
-	// 2. 🥀 枯荣咒实体层：6 片锐利锯齿黑紫凋零玫瑰 + 背后逆旋 45° 破损禁术菱框！
+	// 2A. 🥀 眠花种实体层：12 瓣立体绒球星花 + 弯月弓梢物理摇摆 3D 星辰流苏吊坠
+	// ==========================================================================
+	public static final class SlumberFlowerModel extends Model<BowRenderState> {
+		private final ModelPart pomHub;
+		private final ModelPart[] outerFluffs = new ModelPart[6];
+		private final ModelPart[] innerFluffs = new ModelPart[6];
+		private final ModelPart upperTassel;
+		private final ModelPart lowerTassel;
+
+		public SlumberFlowerModel(ModelPart root) {
+			super(root, RenderTypes::entityCutout);
+			this.pomHub = root.getChild("pom_hub");
+			for (int i = 0; i < 6; i++) {
+				this.outerFluffs[i] = this.pomHub.getChild("of_" + i).getChild("fluff");
+				this.innerFluffs[i] = this.pomHub.getChild("if_" + i).getChild("fluff");
+			}
+			this.upperTassel = root.getChild("upper_tassel");
+			this.lowerTassel = root.getChild("lower_tassel");
+		}
+
+		public static LayerDefinition createLayerDefinition() {
+			MeshDefinition mesh = new MeshDefinition();
+			PartDefinition root = mesh.getRoot();
+
+			// 立体蓬松绒球星花核心
+			PartDefinition hub = root.addOrReplaceChild("pom_hub",
+					CubeListBuilder.create()
+							.texOffs(64, 32).addBox(-1.15F, -0.95F, -0.95F, 1.90F, 1.90F, 1.90F),
+					PartPose.offset(-3.15F, 0.0F, 0.0F)
+			);
+
+			// 外层 6 簇绒球星形花簇
+			for (int i = 0; i < 6; i++) {
+				float ang = (float) (Math.PI * 2.0 * i / 6.0);
+				PartDefinition ring = hub.addOrReplaceChild("of_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
+				ring.addOrReplaceChild("fluff",
+						CubeListBuilder.create()
+								.texOffs(96, 0).addBox(-0.48F, 0.45F, -0.62F, 0.96F, 1.75F, 1.24F)
+								.texOffs(0, 32).addBox(-0.32F, 1.85F, -0.40F, 0.64F, 0.85F, 0.80F),
+						PartPose.offset(-0.20F, 0.25F, 0.0F)
+				);
+			}
+
+			// 内层错角 6 簇发光粉紫星蕊瓣
+			for (int i = 0; i < 6; i++) {
+				float ang = (float) (Math.PI * 2.0 * i / 6.0 + Math.PI / 6.0);
+				PartDefinition ring = hub.addOrReplaceChild("if_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
+				ring.addOrReplaceChild("fluff",
+						CubeListBuilder.create()
+								.texOffs(0, 32).addBox(-0.36F, 0.30F, -0.46F, 0.72F, 1.45F, 0.92F),
+						PartPose.offset(-0.65F, 0.15F, 0.0F)
+				);
+			}
+
+			// 物理摇摆 3D 星辰流苏吊坠（鎏金细链 + 珍珠串珠 + 底部立体四角星坠饰！）
+			CubeListBuilder tasselCubes = CubeListBuilder.create()
+					.texOffs(32, 0).addBox(-0.14F, -3.20F, -0.14F, 0.28F, 3.20F, 0.28F)
+					.texOffs(0, 32).addBox(-0.30F, -1.55F, -0.30F, 0.60F, 0.60F, 0.60F)
+					// 立体十字四角星吊坠
+					.texOffs(64, 32).addBox(-0.22F, -4.65F, -0.22F, 0.44F, 1.85F, 0.44F)
+					.texOffs(64, 32).addBox(-0.92F, -3.95F, -0.22F, 1.84F, 0.44F, 0.44F)
+					.texOffs(64, 32).addBox(-0.22F, -3.95F, -0.92F, 0.44F, 0.44F, 1.84F);
+
+			root.addOrReplaceChild("upper_tassel", tasselCubes, PartPose.ZERO);
+			root.addOrReplaceChild("lower_tassel", tasselCubes, PartPose.ZERO);
+
+			return LayerDefinition.create(mesh, 128, 128);
+		}
+
+		@Override
+		public void setupAnim(BowRenderState state) {
+			this.resetPose();
+			float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
+			float ease = pull * pull * (3.0F - 2.0F * pull);
+
+			// 根据弯折后的弯月梢实时锚定 2 条星辰流苏吊坠
+			float[] tip = FallingBlossomBowModel.computeUpperTipAnchor(state);
+			this.upperTassel.x = tip[0] - 0.80F;
+			this.upperTassel.y = tip[1] + 2.05F;
+			this.upperTassel.z = 0.0F;
+
+			this.lowerTassel.x = tip[0] - 0.80F;
+			this.lowerTassel.y = -tip[1] - 2.05F;
+			this.lowerTassel.z = 0.0F;
+
+			if (state.withered()) {
+				this.pomHub.xScale = 0.82F;
+				this.pomHub.yScale = 0.82F;
+				this.pomHub.zScale = 0.82F;
+				this.upperTassel.zRot = 0.785F; // 枯萎静止低垂
+				this.lowerTassel.zRot = 0.785F;
+				return;
+			}
+
+			// 绒球星花轻柔梦幻自转，满蓄微微减缓呈现「时停催眠」韵味！
+			float rotSpeed = state.isFullCharge() ? 0.35F : (0.68F + ease * 1.45F);
+			this.pomHub.xRot = state.animTimeSec() * rotSpeed;
+			this.pomHub.yRot = Mth.sin(state.animTimeSec() * 1.2F) * 0.16F;
+			float pomScale = 1.05F + ease * 0.24F + Mth.sin(state.animTimeSec() * 2.2F) * 0.04F;
+			this.pomHub.xScale = pomScale;
+			this.pomHub.yScale = pomScale;
+			this.pomHub.zScale = pomScale;
+
+			float outTilt = Mth.lerp(ease, 0.65F, 0.18F);
+			float inTilt = Mth.lerp(ease, 0.92F, 0.45F);
+			for (int i = 0; i < 6; i++) {
+				this.outerFluffs[i].zRot = outTilt;
+				this.innerFluffs[i].zRot = inTilt;
+			}
+
+			// 弓模型绕 Z 转了 -45°，因此自然垂直向下（世界重力方向）在局部坐标对应约 zRot = +0.785 rad (+45°)！
+			// 在此重力平衡角附近温柔如捕梦风铃般摇摆，拉弓时略微向后飘逸！
+			float swing = Mth.sin(state.animTimeSec() * 2.3F) * 0.18F;
+			float pullDrift = ease * 0.28F;
+			this.upperTassel.zRot = 0.785F + swing + pullDrift;
+			this.upperTassel.xRot = Mth.cos(state.animTimeSec() * 1.9F) * 0.12F;
+
+			this.lowerTassel.zRot = 0.785F - swing * 0.85F + pullDrift;
+			this.lowerTassel.xRot = -Mth.cos(state.animTimeSec() * 1.9F) * 0.12F;
+		}
+	}
+
+	// ==========================================================================
+	// 2B. 🥀 眠花种半透明层：两道 ±28° 立体交错倾斜反向自转的「3D 土星星环」！
+	// ==========================================================================
+	public static final class SlumberStarRingsModel extends Model<BowRenderState> {
+		private final ModelPart ringA;
+		private final ModelPart ringB;
+
+		public SlumberStarRingsModel(ModelPart root) {
+			super(root, RenderTypes::entityTranslucent);
+			this.ringA = root.getChild("tilt_a").getChild("ring_a");
+			this.ringB = root.getChild("tilt_b").getChild("ring_b");
+		}
+
+		public static LayerDefinition createLayerDefinition() {
+			MeshDefinition mesh = new MeshDefinition();
+			PartDefinition root = mesh.getRoot();
+
+			// 星环 A：倾斜 +28° (0.49 rad)
+			PartDefinition tiltA = root.addOrReplaceChild("tilt_a", CubeListBuilder.create(),
+					PartPose.offsetAndRotation(-3.15F, 0.0F, 0.0F, 0.0F, 0.49F, 0.26F));
+			buildOctagonalStarRing(tiltA, "ring_a", 3.45F, 0.34F);
+
+			// 星环 B：交错反向倾斜 -28° (-0.49 rad)
+			PartDefinition tiltB = root.addOrReplaceChild("tilt_b", CubeListBuilder.create(),
+					PartPose.offsetAndRotation(-3.15F, 0.0F, 0.0F, 0.0F, -0.49F, -0.26F));
+			buildOctagonalStarRing(tiltB, "ring_b", 4.10F, 0.30F);
+
+			return LayerDefinition.create(mesh, 128, 128);
+		}
+
+		private static void buildOctagonalStarRing(PartDefinition parent, String name, float radius, float thickness) {
+			PartDefinition ring = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+			float segLen = radius * 0.80F;
+			for (int i = 0; i < 8; i++) {
+				float ang = (float) (Math.PI * 2.0 * i / 8.0);
+				PartDefinition slot = ring.addOrReplaceChild("seg_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
+				slot.addOrReplaceChild("bar",
+						CubeListBuilder.create().texOffs(64, 32).addBox(-0.10F, radius - thickness * 0.5F, -segLen * 0.5F, 0.20F, thickness, segLen),
+						PartPose.ZERO
+				);
+				if (i % 2 == 0) {
+					slot.addOrReplaceChild("star_bead",
+							CubeListBuilder.create().texOffs(64, 32).addBox(-0.28F, radius - 0.28F, -0.28F, 0.56F, 0.56F, 0.56F),
+							PartPose.ZERO
+					);
+				}
+			}
+		}
+
+		@Override
+		public void setupAnim(BowRenderState state) {
+			this.resetPose();
+			if (state.withered() || state.depleted()) {
+				this.ringA.visible = false;
+				this.ringB.visible = false;
+				return;
+			}
+			this.ringA.visible = true;
+			this.ringB.visible = true;
+
+			float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
+			float ease = pull * pull * (3.0F - 2.0F * pull);
+			float s = 1.0F + ease * 0.24F;
+
+			this.ringA.xRot = state.animTimeSec() * (1.10F + ease * 2.1F);
+			this.ringA.yScale = s;
+			this.ringA.zScale = s;
+
+			this.ringB.xRot = -state.animTimeSec() * (0.85F + ease * 1.8F);
+			this.ringB.yScale = s * 1.02F;
+			this.ringB.zScale = s * 1.02F;
+		}
+	}
+
+	// ==========================================================================
+	// 3A. 🪷 幽兰魄实体层：非圆形三层展翼 3D 蝴蝶兰 + 悬浮旋转晶莹水滴晶坠
+	// ==========================================================================
+	public static final class OrchidFlowerModel extends Model<BowRenderState> {
+		private final ModelPart orchidHub;
+		private final ModelPart upperLeftWing;
+		private final ModelPart upperRightWing;
+		private final ModelPart lowerLeftPetal;
+		private final ModelPart lowerRightPetal;
+		private final ModelPart dewdrop;
+
+		public OrchidFlowerModel(ModelPart root) {
+			super(root, RenderTypes::entityCutout);
+			this.orchidHub = root.getChild("orchid_hub");
+			this.upperLeftWing = this.orchidHub.getChild("upper_wing_l");
+			this.upperRightWing = this.orchidHub.getChild("upper_wing_r");
+			this.lowerLeftPetal = this.orchidHub.getChild("lower_petal_l");
+			this.lowerRightPetal = this.orchidHub.getChild("lower_petal_r");
+			this.dewdrop = root.getChild("floating_dewdrop");
+		}
+
+		public static LayerDefinition createLayerDefinition() {
+			MeshDefinition mesh = new MeshDefinition();
+			PartDefinition root = mesh.getRoot();
+
+			// 立体蝴蝶兰花芯与精致唇瓣
+			PartDefinition hub = root.addOrReplaceChild("orchid_hub",
+					CubeListBuilder.create()
+							// 洁白珍珠兰花唇瓣 + 冰蓝亮心
+							.texOffs(0, 32).addBox(-1.25F, -0.78F, -0.68F, 1.15F, 1.56F, 1.36F)
+							.texOffs(64, 32).addBox(-1.55F, -0.40F, -0.40F, 0.55F, 0.80F, 0.80F)
+							// 顶部秀丽中萼片
+							.texOffs(96, 0).addBox(-0.65F, 0.45F, -0.48F, 0.22F, 2.35F, 0.96F),
+					PartPose.offset(-3.08F, 0.0F, 0.0F)
+			);
+
+			// 上左右一对宽大舒展的冰蓝蝴蝶兰主翼瓣（双段曲面薄片！）
+			PartDefinition uwL = hub.addOrReplaceChild("upper_wing_l",
+					CubeListBuilder.create().texOffs(96, 0).addBox(-0.20F, -0.85F, 0.20F, 0.20F, 2.25F, 2.35F),
+					PartPose.offsetAndRotation(-0.45F, 0.35F, 0.25F, 0.22F, -0.45F, 0.18F)
+			);
+			uwL.addOrReplaceChild("tip_l",
+					CubeListBuilder.create().texOffs(0, 32).addBox(-0.16F, -0.45F, 0.0F, 0.16F, 1.70F, 1.65F),
+					PartPose.offsetAndRotation(0.0F, 0.20F, 2.30F, 0.0F, 0.36F, 0.0F)
+			);
+
+			PartDefinition uwR = hub.addOrReplaceChild("upper_wing_r",
+					CubeListBuilder.create().texOffs(96, 0).addBox(-0.20F, -0.85F, -2.55F, 0.20F, 2.25F, 2.35F),
+					PartPose.offsetAndRotation(-0.45F, 0.35F, -0.25F, -0.22F, 0.45F, 0.18F)
+			);
+			uwR.addOrReplaceChild("tip_r",
+					CubeListBuilder.create().texOffs(0, 32).addBox(-0.16F, -0.45F, -1.65F, 0.16F, 1.70F, 1.65F),
+					PartPose.offsetAndRotation(0.0F, 0.20F, -2.30F, 0.0F, -0.36F, 0.0F)
+			);
+
+			// 下左右一对修长温婉垂瓣
+			hub.addOrReplaceChild("lower_petal_l",
+					CubeListBuilder.create().texOffs(96, 0).addBox(-0.18F, -2.35F, 0.05F, 0.18F, 2.35F, 1.25F),
+					PartPose.offsetAndRotation(-0.40F, -0.25F, 0.20F, -0.38F, -0.30F, -0.18F)
+			);
+			hub.addOrReplaceChild("lower_petal_r",
+					CubeListBuilder.create().texOffs(96, 0).addBox(-0.18F, -2.35F, -1.30F, 0.18F, 2.35F, 1.25F),
+					PartPose.offsetAndRotation(-0.40F, -0.25F, -0.20F, 0.38F, 0.30F, -0.18F)
+			);
+
+			// 花朵下方悬空自转的立体水滴晶坠
+			root.addOrReplaceChild("floating_dewdrop",
+					CubeListBuilder.create()
+							.texOffs(64, 32).addBox(-0.55F, -0.85F, -0.55F, 1.10F, 1.10F, 1.10F)
+							.texOffs(0, 32).addBox(-0.34F, 0.15F, -0.34F, 0.68F, 0.85F, 0.68F)
+							.texOffs(0, 32).addBox(-0.18F, 0.90F, -0.18F, 0.36F, 0.50F, 0.36F),
+					PartPose.offset(-3.55F, -3.15F, 0.0F)
+			);
+
+			return LayerDefinition.create(mesh, 128, 128);
+		}
+
+		@Override
+		public void setupAnim(BowRenderState state) {
+			this.resetPose();
+			float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
+			float ease = pull * pull * (3.0F - 2.0F * pull);
+
+			if (state.withered()) {
+				this.orchidHub.zRot = -0.32F;
+				this.upperLeftWing.yRot = -0.95F;
+				this.upperRightWing.yRot = 0.95F;
+				this.dewdrop.visible = false;
+				return;
+			}
+
+			this.dewdrop.visible = true;
+			// 蝴蝶兰不机械陀螺乱转，而是如水中灵蝶般轻柔呼吸振翅！
+			float flutter = Mth.sin(state.animTimeSec() * (2.6F + ease * 3.8F)) * (0.09F + ease * 0.06F);
+			this.orchidHub.x = -3.08F - ease * 0.42F;
+			this.orchidHub.xRot = Mth.sin(state.animTimeSec() * 1.5F) * 0.08F;
+
+			// 拉弓时左右蝶翼优雅舒展大开！
+			float wingSpread = Mth.lerp(ease, -0.58F, 0.08F) + flutter;
+			this.upperLeftWing.yRot = wingSpread;
+			this.upperRightWing.yRot = -wingSpread;
+
+			float lowerSpread = Mth.lerp(ease, -0.45F, 0.05F) + flutter * 0.6F;
+			this.lowerLeftPetal.yRot = lowerSpread;
+			this.lowerRightPetal.yRot = -lowerSpread;
+
+			// 悬空水滴晶坠丝滑自转 + 轻盈浮动
+			this.dewdrop.y = -3.25F + Mth.sin(state.animTimeSec() * 3.0F) * 0.38F;
+			this.dewdrop.yRot = state.animTimeSec() * (1.8F + ease * 2.5F);
+			float dScale = 1.0F + ease * 0.25F;
+			this.dewdrop.xScale = dScale;
+			this.dewdrop.yScale = dScale;
+			this.dewdrop.zScale = dScale;
+		}
+	}
+
+	// ==========================================================================
+	// 3B. 🪷 幽兰魄半透明光翼层：弓背上下两对大型「半透明发光 3D 蝴蝶兰轻纱光翼」！
+	// ==========================================================================
+	public static final class OrchidTranslucentWingsModel extends Model<BowRenderState> {
+		private final ModelPart upperWingL, upperWingR;
+		private final ModelPart lowerWingL, lowerWingR;
+
+		public OrchidTranslucentWingsModel(ModelPart root) {
+			super(root, RenderTypes::entityTranslucent);
+			this.upperWingL = root.getChild("u_wing_l");
+			this.upperWingR = root.getChild("u_wing_r");
+			this.lowerWingL = root.getChild("l_wing_l");
+			this.lowerWingR = root.getChild("l_wing_r");
+		}
+
+		public static LayerDefinition createLayerDefinition() {
+			MeshDefinition mesh = new MeshDefinition();
+			PartDefinition root = mesh.getRoot();
+
+			// 上方主光翼（宽大修长的轻纱蝶翼，向斜上与外侧优雅展翅！）
+			buildEtherealWing(root, "u_wing_l", true, true);
+			buildEtherealWing(root, "u_wing_r", true, false);
+			// 下方副光翼（温婉弧垂对称展翼）
+			buildEtherealWing(root, "l_wing_l", false, true);
+			buildEtherealWing(root, "l_wing_r", false, false);
+
+			return LayerDefinition.create(mesh, 128, 128);
+		}
+
+		private static void buildEtherealWing(PartDefinition root, String name, boolean upper, boolean left) {
+			float sy = upper ? 1.0F : -1.0F;
+			float sz = left ? 1.0F : -1.0F;
+			float rootY = upper ? 3.85F : -3.85F;
+			float wingH = upper ? 4.85F : 4.25F;
+			float wingSpan = upper ? 3.25F : 2.75F;
+
+			PartDefinition base = root.addOrReplaceChild(name,
+					CubeListBuilder.create()
+							// 轻纱主翼面（仅 0.16 厚度的半透明发光翼片！）
+							.texOffs(64, 32).addBox(-wingSpan, upper ? 0.0F : -wingH, -0.08F, wingSpan, wingH, 0.16F),
+					PartPose.offsetAndRotation(-0.95F, rootY, sz * 0.72F, 0.0F, -sz * 0.42F, sy * 0.24F)
+			);
+			// 外翼飘逸长尖尾梢（双段微曲呈现灵动仙气！）
+			base.addOrReplaceChild("feather_tip",
+					CubeListBuilder.create()
+							.texOffs(64, 32).addBox(-wingSpan * 0.85F, upper ? 0.0F : -wingH * 0.72F, -0.06F, wingSpan * 0.85F, wingH * 0.72F, 0.12F),
+					PartPose.offsetAndRotation(-wingSpan + 0.15F, upper ? wingH * 0.42F : -wingH * 0.42F, 0.0F, 0.0F, sz * 0.22F, -sy * 0.18F)
+			);
+		}
+
+		@Override
+		public void setupAnim(BowRenderState state) {
+			this.resetPose();
+			if (state.withered() || state.depleted()) {
+				this.upperWingL.visible = false;
+				this.upperWingR.visible = false;
+				this.lowerWingL.visible = false;
+				this.lowerWingR.visible = false;
+				return;
+			}
+			this.upperWingL.visible = true;
+			this.upperWingR.visible = true;
+			this.lowerWingL.visible = true;
+			this.lowerWingR.visible = true;
+
+			float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
+			float ease = pull * pull * (3.0F - 2.0F * pull);
+			// 轻柔呼吸振翅 + 拉弓优雅向两侧大展羽翼！
+			float beat = Mth.sin(state.animTimeSec() * (2.4F + ease * 3.2F)) * 0.10F;
+			float spreadY = Mth.lerp(ease, 0.48F, 0.92F) + beat;
+			float sweepZ = Mth.lerp(ease, 0.24F, 0.06F);
+			float s = 1.0F + ease * 0.16F;
+
+			this.upperWingL.yRot = -spreadY;
+			this.upperWingL.zRot = sweepZ;
+			this.upperWingR.yRot = spreadY;
+			this.upperWingR.zRot = sweepZ;
+
+			this.lowerWingL.yRot = -spreadY * 0.92F;
+			this.lowerWingL.zRot = -sweepZ;
+			this.lowerWingR.yRot = spreadY * 0.92F;
+			this.lowerWingR.zRot = -sweepZ;
+
+			for (ModelPart w : new ModelPart[]{upperWingL, upperWingR, lowerWingL, lowerWingR}) {
+				w.xScale = s;
+				w.yScale = s;
+				w.zScale = s;
+			}
+		}
+	}
+
+	// ==========================================================================
+	// 4A. 🌻 逐阳烬实体层：12 瓣旋转向日葵 + 镂空旋转鎏金八芒日冕仪外环（昼夜光合变速！）
+	// ==========================================================================
+	public static final class SunEmberFlowerModel extends Model<BowRenderState> {
+		private final ModelPart sunflowerHub;
+		private final ModelPart[] petals = new ModelPart[12];
+		private final ModelPart coronaAstrolabe;
+
+		public SunEmberFlowerModel(ModelPart root) {
+			super(root, RenderTypes::entityCutout);
+			this.sunflowerHub = root.getChild("sunflower_hub");
+			for (int i = 0; i < 12; i++) {
+				this.petals[i] = this.sunflowerHub.getChild("sun_p_" + i).getChild("petal");
+			}
+			this.coronaAstrolabe = root.getChild("corona_astrolabe");
+		}
+
+		public static LayerDefinition createLayerDefinition() {
+			MeshDefinition mesh = new MeshDefinition();
+			PartDefinition root = mesh.getRoot();
+
+			// 中央饱满焦金向日葵花盘
+			PartDefinition hub = root.addOrReplaceChild("sunflower_hub",
+					CubeListBuilder.create()
+							.texOffs(0, 0).addBox(-0.62F, -1.15F, -1.15F, 0.85F, 2.30F, 2.30F)
+							.texOffs(32, 0).addBox(-0.85F, -0.82F, -0.82F, 0.38F, 1.64F, 1.64F),
+					PartPose.offset(-3.28F, 0.0F, 0.0F)
+			);
+
+			// 12 瓣长短交错尖瓣鎏金立体向日葵瓣！
+			for (int i = 0; i < 12; i++) {
+				boolean major = (i % 2 == 0);
+				float ang = (float) (Math.PI * 2.0 * i / 12.0);
+				float pLen = major ? 2.45F : 1.85F;
+				float pW = major ? 0.88F : 0.72F;
+				PartDefinition ring = hub.addOrReplaceChild("sun_p_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
+				ring.addOrReplaceChild("petal",
+						CubeListBuilder.create()
+								.texOffs(major ? 96 : 0, major ? 0 : 32).addBox(-0.16F, 0.72F, -pW * 0.5F, 0.16F, pLen, pW),
+						PartPose.offset(major ? -0.35F : -0.52F, 0.0F, 0.0F)
+				);
+			}
+
+			// 背后悬浮的「镂空旋转鎏金八芒日冕仪外环」（机械神圣器美学！）
+			PartDefinition astrolabe = root.addOrReplaceChild("corona_astrolabe", CubeListBuilder.create(), PartPose.offset(-2.55F, 0.0F, 0.0F));
+			float ringR = 3.95F;
+			float segLen = ringR * 0.78F;
+			for (int i = 0; i < 8; i++) {
+				boolean cardinal = (i % 2 == 0);
+				float ang = (float) (Math.PI * 2.0 * i / 8.0);
+				PartDefinition slot = astrolabe.addOrReplaceChild("astro_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
+				// 镂空鎏金外圈骨架
+				slot.addOrReplaceChild("rim",
+						CubeListBuilder.create().texOffs(32, 0).addBox(-0.18F, ringR - 0.24F, -segLen * 0.5F, 0.36F, 0.48F, segLen),
+						PartPose.ZERO
+				);
+				// 长短交错向外放射的 8 道日冕尖刺！
+				float spikeLen = cardinal ? 1.85F : 1.15F;
+				float spikeW = cardinal ? 0.52F : 0.38F;
+				slot.addOrReplaceChild("ray",
+						CubeListBuilder.create().texOffs(32, 32).addBox(-0.14F, ringR + 0.10F, -spikeW * 0.5F, 0.28F, spikeLen, spikeW),
+						PartPose.ZERO
+				);
+			}
+
+			return LayerDefinition.create(mesh, 128, 128);
+		}
+
+		@Override
+		public void setupAnim(BowRenderState state) {
+			this.resetPose();
+			float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
+			float ease = pull * pull * (3.0F - 2.0F * pull);
+			boolean dayMode = state.sunInDaylight() && !state.withered();
+
+			if (state.withered()) {
+				this.coronaAstrolabe.visible = false;
+				for (int i = 0; i < 12; i++) {
+					this.petals[i].zRot = 1.05F;
+				}
+				return;
+			}
+
+			this.coronaAstrolabe.visible = true;
+			// 呼应光合作用！白天露天高速炽热旋转，夜晚/室内明显沉静慢旋！
+			float flowerSpeed = dayMode ? (1.25F + ease * 2.6F) : (0.35F + ease * 0.70F);
+			float ringSpeed = dayMode ? (2.10F + ease * 3.8F) : (0.42F + ease * 0.85F);
+
+			this.sunflowerHub.xRot = state.animTimeSec() * flowerSpeed;
+			this.sunflowerHub.x = -3.28F - ease * 0.42F;
+
+			// 12 片金瓣蓄力整齐向四周盛放！
+			float baseAngle = dayMode ? Mth.lerp(ease, 0.62F, 0.12F) : Mth.lerp(ease, 0.85F, 0.38F);
+			for (int i = 0; i < 12; i++) {
+				this.petals[i].zRot = baseAngle + (i % 2 == 0 ? 0.0F : 0.14F);
+			}
+
+			// 镂空鎏金日冕外环反向独立自转，满蓄微微扩张！
+			this.coronaAstrolabe.xRot = -state.animTimeSec() * ringSpeed;
+			float astroScale = (dayMode ? 1.06F : 0.90F) + ease * 0.14F;
+			this.coronaAstrolabe.yScale = astroScale;
+			this.coronaAstrolabe.zScale = astroScale;
+		}
+	}
+
+	// ==========================================================================
+	// 4B. 🌻 逐阳烬半透明日核光轮层：炽白自发光太阳核心 + 白天露天/满蓄光环
+	// ==========================================================================
+	public static final class SunEmberCoronaGlowModel extends Model<BowRenderState> {
+		private final ModelPart solarCore;
+		private final ModelPart haloRing;
+
+		public SunEmberCoronaGlowModel(ModelPart root) {
+			super(root, RenderTypes::entityTranslucent);
+			this.solarCore = root.getChild("solar_core");
+			this.haloRing = root.getChild("halo_ring");
+		}
+
+		public static LayerDefinition createLayerDefinition() {
+			MeshDefinition mesh = new MeshDefinition();
+			PartDefinition root = mesh.getRoot();
+
+			// 炽白八面太阳核球
+			root.addOrReplaceChild("solar_core",
+					CubeListBuilder.create()
+							.texOffs(64, 32).addBox(-0.72F, -0.72F, -0.72F, 1.44F, 1.44F, 1.44F),
+					PartPose.offset(-3.75F, 0.0F, 0.0F)
+			);
+
+			// 轻盈半透明白金光环
+			PartDefinition halo = root.addOrReplaceChild("halo_ring", CubeListBuilder.create(), PartPose.offset(-3.35F, 0.0F, 0.0F));
+			for (int i = 0; i < 8; i++) {
+				float ang = (float) (Math.PI * 2.0 * i / 8.0);
+				PartDefinition s = halo.addOrReplaceChild("h_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
+				s.addOrReplaceChild("arc",
+						CubeListBuilder.create().texOffs(64, 32).addBox(-0.08F, 2.75F, -1.10F, 0.16F, 0.34F, 2.20F),
+						PartPose.ZERO
+				);
+			}
+
+			return LayerDefinition.create(mesh, 128, 128);
+		}
+
+		@Override
+		public void setupAnim(BowRenderState state) {
+			this.resetPose();
+			if (state.withered() || state.depleted()) {
+				this.solarCore.visible = false;
+				this.haloRing.visible = false;
+				return;
+			}
+			this.solarCore.visible = true;
+			boolean dayMode = state.sunInDaylight();
+			float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
+			float ease = pull * pull * (3.0F - 2.0F * pull);
+
+			this.solarCore.x = -3.75F - ease * 0.45F;
+			this.solarCore.xRot = state.animTimeSec() * (dayMode ? 3.0F : 0.9F);
+			this.solarCore.yRot = state.animTimeSec() * (dayMode ? 2.1F : 0.6F);
+			float coreScale = (dayMode ? 0.95F : 0.65F) + ease * 0.48F;
+			this.solarCore.xScale = coreScale;
+			this.solarCore.yScale = coreScale;
+			this.solarCore.zScale = coreScale;
+
+			// 白天露天常显炽白光环；夜晚仅在蓄力中后段柔和亮起
+			this.haloRing.visible = dayMode || pull > 0.35F;
+			this.haloRing.xRot = state.animTimeSec() * (dayMode ? 2.6F : 0.9F);
+			float hScale = 0.85F + ease * 0.42F;
+			this.haloRing.yScale = hScale;
+			this.haloRing.zScale = hScale;
+		}
+	}
+
+	// ==========================================================================
+	// 5A. 🥀 枯荣咒实体层：6 片锐利锯齿黑紫凋零玫瑰 + 背后逆旋 45° 破损禁术菱框
 	// ==========================================================================
 	public static final class WitherCurseFlowerModel extends Model<BowRenderState> {
 		private final ModelPart flowerHub;
@@ -168,14 +730,11 @@ public final class BlossomCoreFlowerModels {
 			MeshDefinition mesh = new MeshDefinition();
 			PartDefinition root = mesh.getRoot();
 
-			// 凋零玫瑰核心（与加厚护花神龛齐平前移）
 			PartDefinition hub = root.addOrReplaceChild("wither_flower_hub",
-					CubeListBuilder.create()
-							.texOffs(64, 32).addBox(-1.15F, -0.56F, -0.56F, 1.15F, 1.12F, 1.12F),
+					CubeListBuilder.create().texOffs(64, 32).addBox(-1.15F, -0.56F, -0.56F, 1.15F, 1.12F, 1.12F),
 					PartPose.offset(-3.10F, 0.0F, 0.0F)
 			);
 
-			// 6 片细长锐利黑紫凋零尖瓣（自带锯齿折锋，与圆润玫瑰截然不同！）
 			for (int i = 0; i < 6; i++) {
 				float ang = (float) (Math.PI * 2.0 * i / 6.0);
 				PartDefinition ring = hub.addOrReplaceChild("w_ring_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
@@ -185,19 +744,16 @@ public final class BlossomCoreFlowerModels {
 								.texOffs(0, 32).addBox(-0.14F, 2.25F, -0.32F, 0.14F, 1.15F, 0.64F),
 						PartPose.offset(-0.22F, 0.25F, 0.0F)
 				);
-				// 外侧斜掠暗黑小倒刺
 				petal.addOrReplaceChild("thorn",
 						CubeListBuilder.create().texOffs(32, 32).addBox(-0.14F, 0.0F, -0.14F, 0.28F, 0.95F, 0.28F),
 						PartPose.offsetAndRotation(-0.08F, 1.35F, 0.42F, 0.45F, 0.0F, 0.28F)
 				);
 			}
 
-			// 背后悬浮的 45° 炭黑/幽青「破损菱形禁术法阵框」（围绕 X 轴位于 x = -2.50，与凋零花反向逆旋！）
 			PartDefinition frame = root.addOrReplaceChild("seal_frame", CubeListBuilder.create(), PartPose.offset(-2.50F, 0.0F, 0.0F));
 			for (int i = 0; i < 4; i++) {
 				float ang = (float) (Math.PI * 0.5 * i);
 				PartDefinition corner = frame.addOrReplaceChild("corner_" + i, CubeListBuilder.create(), PartPose.rotation(ang, 0.0F, 0.0F));
-				// 从菱形顶点 (0, 3.45, 0) 向两侧斜下方 45° 延伸断裂棱边，围成极具锐利感的 45° 破损大菱形！
 				corner.addOrReplaceChild("arm_a",
 						CubeListBuilder.create().texOffs(32, 0).addBox(-0.18F, -2.15F, -0.20F, 0.36F, 2.25F, 0.40F),
 						PartPose.offsetAndRotation(0.0F, 3.45F, 0.0F, 0.7854F, 0.0F, 0.0F)
@@ -231,21 +787,17 @@ public final class BlossomCoreFlowerModels {
 			}
 
 			this.sealFrame.visible = true;
-			// 诡魅双拍心跳脉冲
 			float beatPhase = (state.animTimeSec() * 1.45F) % 1.0F;
 			float beat = (beatPhase < 0.14F) ? Mth.sin(beatPhase / 0.14F * Mth.PI) * 0.12F : 0.0F;
 
-			// 凋零玫瑰顺时针诡魅慢旋；背后禁术菱框反向逆旋！
 			this.flowerHub.xRot = state.animTimeSec() * (0.55F + ease * 1.9F);
 			this.sealFrame.xRot = -state.animTimeSec() * (0.85F + ease * 2.4F);
 
-			// 凋零尖瓣先微微紧缩再凌厉张开
 			float petalAngle = Mth.lerp(ease, 0.88F, 0.32F) - beat * 0.35F;
 			for (int i = 0; i < 6; i++) {
 				this.petals[i].zRot = petalAngle + (i % 2 == 0 ? 0.0F : 0.14F);
 			}
 
-			// 禁术菱框：待机宽阔压迫 (1.05x) → 满蓄猛然向内咬合锁紧 (0.78x) + 心跳震颤！
 			float frameScale = Mth.lerp(ease, 1.04F, 0.78F) + beat * 0.65F;
 			this.sealFrame.xScale = 1.0F;
 			this.sealFrame.yScale = frameScale;
@@ -254,8 +806,7 @@ public final class BlossomCoreFlowerModels {
 	}
 
 	// ==========================================================================
-	// 3. 🥀 枯荣咒半透明能量层：2 枚弓梢悬空公转灵魂青菱形魂晶 + 菱框 4 尖角灵魂青符文石！
-	//    使用 entityTranslucent + entityTranslucentEmissive 呈现出极致晶莹魔力感！
+	// 5B. 🥀 枯荣咒半透明能量层：2 枚弓梢悬空公转灵魂青菱形魂晶 + 4 尖角符文石
 	// ==========================================================================
 	public static final class WitherTranslucentAuraModel extends Model<BowRenderState> {
 		private final ModelPart upperCrystal;
@@ -273,7 +824,6 @@ public final class BlossomCoreFlowerModels {
 			MeshDefinition mesh = new MeshDefinition();
 			PartDefinition root = mesh.getRoot();
 
-			// 菱形切面魂晶（双层交错八面晶体轮廓）
 			CubeListBuilder crystalCubes = CubeListBuilder.create()
 					.texOffs(64, 32).addBox(-0.68F, -0.68F, -0.68F, 1.36F, 1.36F, 1.36F)
 					.texOffs(64, 32).addBox(-0.42F, -1.35F, -0.42F, 0.84F, 2.70F, 0.84F);
@@ -281,7 +831,6 @@ public final class BlossomCoreFlowerModels {
 			root.addOrReplaceChild("upper_crystal", crystalCubes, PartPose.ZERO);
 			root.addOrReplaceChild("lower_crystal", crystalCubes, PartPose.ZERO);
 
-			// 禁术菱框 4 个顶点的悬浮发光电光灵魂青菱形符文石
 			PartDefinition runeRing = root.addOrReplaceChild("rune_ring", CubeListBuilder.create(), PartPose.offset(-2.50F, 0.0F, 0.0F));
 			for (int i = 0; i < 4; i++) {
 				float ang = (float) (Math.PI * 0.5 * i);
@@ -316,7 +865,6 @@ public final class BlossomCoreFlowerModels {
 			float tipX = tip[0];
 			float tipY = tip[1];
 
-			// 2 枚灵魂青魂晶在上下弓梢周围做 3D 螺旋轨道公转 + 自转（拉弓时向弓梢聚拢并加速！）
 			float orbitAngle = state.animTimeSec() * (2.2F + ease * 4.0F);
 			float orbitR = Mth.lerp(ease, 2.15F, 1.25F);
 			float scale = Mth.lerp(ease, 0.88F, 1.18F);
@@ -340,7 +888,6 @@ public final class BlossomCoreFlowerModels {
 			this.lowerCrystal.yScale = scale;
 			this.lowerCrystal.zScale = scale;
 
-			// 与禁术菱框完全同步逆旋收紧！
 			this.runeRing.xRot = -state.animTimeSec() * (0.85F + ease * 2.4F);
 			float ringScale = Mth.lerp(ease, 1.04F, 0.78F);
 			this.runeRing.yScale = ringScale;
