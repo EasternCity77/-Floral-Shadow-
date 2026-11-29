@@ -1,6 +1,21 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "floral_shadow:item/orchid_soul"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "floral_shadow:item/orchid_soul"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "floral_shadow:blossom_core_3d",
+      "base": "floral_shadow:item/blossom_core_3d_base"
+    }
   }
 }

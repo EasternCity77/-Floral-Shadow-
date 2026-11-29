@@ -14,6 +14,7 @@ import com.floralshadow.client.model.CoreWitheredProperty;
 import com.floralshadow.client.network.ModClientNetworking;
 import com.floralshadow.client.render.BlossomArrowRenderer;
 import com.floralshadow.client.render.bow.FallingBlossomBowItemModel;
+import com.floralshadow.client.render.core.BlossomCoreItemModel;
 import com.floralshadow.client.vfx.BlossomVortexClientManager;
 import com.floralshadow.item.FallingBlossomBowItem;
 import com.floralshadow.network.OpenBowCoreGuiPayload;
@@ -62,6 +63,10 @@ public class FloralShadowClient implements ClientModInitializer {
 		ItemModelsAccessor.floralShadow$getIdMapper().put(
 				FloralShadowMod.id("falling_blossom_bow_3d"),
 				FallingBlossomBowItemModel.Unbaked.MAP_CODEC
+		);
+		ItemModelsAccessor.floralShadow$getIdMapper().put(
+				FloralShadowMod.id("blossom_core_3d"),
+				BlossomCoreItemModel.Unbaked.MAP_CODEC
 		);
 
 		// 5. 注册快捷键（默认 G 键打开落芳弓核心插槽）
