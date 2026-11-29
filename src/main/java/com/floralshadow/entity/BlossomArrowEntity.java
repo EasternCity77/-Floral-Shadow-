@@ -8,6 +8,7 @@ import com.floralshadow.registry.ModDamageTypes;
 import com.floralshadow.registry.ModEntities;
 import com.floralshadow.registry.ModMobEffects;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -115,29 +116,60 @@ public class BlossomArrowEntity extends AbstractArrow {
 
 	private void spawnClientFlightTrail() {
 		FlowerCoreType type = getCoreType();
-		Vec3 vel = this.getDeltaMovement();
-		int dustColor = isRedthornCrit() ? type.glowColor() : type.primaryColor();
-		DustParticleOptions dust = new DustParticleOptions(dustColor, isRedthornCrit() ? 1.15F : 0.85F);
+		boolean crit = isRedthornCrit();
 
-		// 沿运动矢量插值生成高密度平滑花尘拖尾
-		for (int i = 0; i < 3; i++) {
-			double t = i / 3.0;
-			double px = this.getX() - vel.x * t + (this.random.nextDouble() - 0.5) * 0.08;
-			double py = this.getY() - vel.y * t + (this.random.nextDouble() - 0.5) * 0.08;
-			double pz = this.getZ() - vel.z * t + (this.random.nextDouble() - 0.5) * 0.08;
-			this.level().addParticle(dust, px, py, pz, 0.0, 0.0, 0.0);
+		// 沿上一帧位置 (xo, yo, zo) 到当前位置高密度线性插值，并加入螺旋漂移形成丝带状花尘拖尾
+		double dx = this.getX() - this.xo;
+		double dy = this.getY() - this.yo;
+		double dz = this.getZ() - this.zo;
+
+		// 首帧 xo 可能尚未拉开距离，兜底使用速度矢量反向铺设起手尾迹
+		if (dx * dx + dy * dy + dz * dz < 1.0E-4) {
+			Vec3 vel = this.getDeltaMovement();
+			dx = vel.x;
+			dy = vel.y;
+			dz = vel.z;
 		}
 
-		// 伴随少量染色花瓣飘落
-		if (this.tickCount % 2 == 0) {
-			ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
+		DustColorTransitionOptions ribbonDust = new DustColorTransitionOptions(
+				crit ? 0xFFF0F4 : type.glowColor(),
+				type.primaryColor(),
+				crit ? 1.65F : 1.35F
+		);
+		ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
+
+		int steps = crit ? 14 : 10;
+		for (int i = 0; i < steps; i++) {
+			double t = i / (double) steps;
+			double spiralAngle = (this.tickCount + t) * 1.45;
+			double spiralRadius = crit ? 0.14 : 0.09;
+			double px = this.getX() - dx * t + Math.cos(spiralAngle) * spiralRadius;
+			double py = this.getY() - dy * t + Math.sin(spiralAngle) * spiralRadius;
+			double pz = this.getZ() - dz * t + Math.sin(spiralAngle + 1.57) * spiralRadius;
+			this.level().addParticle(ribbonDust, px, py, pz, 0.0, 0.005, 0.0);
+
+			if (i % 3 == 0) {
+				this.level().addParticle(
+						petal,
+						this.getX() - dx * t,
+						this.getY() - dy * t,
+						this.getZ() - dz * t,
+						(this.random.nextDouble() - 0.5) * 0.06,
+						-0.015 + (this.random.nextDouble() - 0.5) * 0.03,
+						(this.random.nextDouble() - 0.5) * 0.06
+				);
+			}
+		}
+
+		// 暴击箭矢附带明亮的星芒尾羽粒子
+		if (crit) {
 			this.level().addParticle(
-					petal,
+					ParticleTypes.END_ROD,
 					this.getX(),
 					this.getY(),
 					this.getZ(),
 					(this.random.nextDouble() - 0.5) * 0.05,
-					-0.02,
+					(this.random.nextDouble() - 0.5) * 0.05,
 					(this.random.nextDouble() - 0.5) * 0.05
 			);
 		}

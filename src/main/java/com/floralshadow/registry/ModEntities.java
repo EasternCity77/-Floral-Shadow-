@@ -23,8 +23,8 @@ public final class ModEntities {
 			BLOSSOM_ARROW_KEY,
 			EntityType.Builder.<BlossomArrowEntity>of(BlossomArrowEntity::new, MobCategory.MISC)
 					.sized(0.5F, 0.5F)
-					.clientTrackingRange(4)
-					.updateInterval(20)
+					.clientTrackingRange(8)
+					.updateInterval(1)
 					.build(BLOSSOM_ARROW_KEY)
 	);
 

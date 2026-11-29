@@ -2,6 +2,7 @@ package com.floralshadow.item;
 
 import com.floralshadow.core.FlowerCoreType;
 import com.floralshadow.registry.ModDataComponents;
+import com.floralshadow.util.TooltipHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
@@ -124,9 +125,9 @@ public class BlossomCoreItem extends Item {
 		);
 
 		if (isDepleted(stack)) {
-			tooltipAdder.accept(Component.translatable("tooltip.floral_shadow.core_depleted").withStyle(ChatFormatting.RED));
+			TooltipHelper.addWrapped(tooltipAdder, Component.translatable("tooltip.floral_shadow.core_depleted").withStyle(ChatFormatting.RED));
 		} else if (isWithered(stack)) {
-			tooltipAdder.accept(Component.translatable("tooltip.floral_shadow.core_withered").withStyle(ChatFormatting.GOLD));
+			TooltipHelper.addWrapped(tooltipAdder, Component.translatable("tooltip.floral_shadow.core_withered").withStyle(ChatFormatting.GOLD));
 		}
 
 		if (this.coreType == FlowerCoreType.REDTHORN) {
@@ -136,7 +137,7 @@ public class BlossomCoreItem extends Item {
 					Component.translatable("tooltip.floral_shadow.redthorn_crit", critPct, kills)
 							.withStyle(ChatFormatting.LIGHT_PURPLE)
 			);
-			tooltipAdder.accept(Component.translatable("tooltip.floral_shadow.redthorn_desc").withStyle(ChatFormatting.GRAY));
+			TooltipHelper.addWrapped(tooltipAdder, Component.translatable("tooltip.floral_shadow.redthorn_desc").withStyle(ChatFormatting.GRAY));
 		}
 	}
 }

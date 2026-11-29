@@ -36,18 +36,20 @@ public final class ModClientNetworking {
 
 		switch (payload.kind()) {
 			case FULL_CHARGE -> {
-				// 满蓄瞬间：围绕弓臂绽放一圈发光花尘与花瓣脉冲环
-				DustParticleOptions glowDust = new DustParticleOptions(type.glowColor(), 1.1F);
+				// 满蓄瞬间：围绕弓臂绽放明亮醒目的发光花尘脉冲环 + 纷飞花瓣
+				DustParticleOptions glowDust = new DustParticleOptions(type.glowColor(), 1.35F);
 				ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, type.primaryColorArgb());
-				for (int i = 0; i < 16; i++) {
-					double angle = (Math.PI * 2.0 * i) / 16.0;
-					double vx = Math.cos(angle) * 0.14;
-					double vz = Math.sin(angle) * 0.14;
-					level.addParticle(glowDust, x, y, z, vx, 0.03, vz);
+				for (int i = 0; i < 24; i++) {
+					double angle = (Math.PI * 2.0 * i) / 24.0;
+					double vx = Math.cos(angle) * 0.16;
+					double vy = Math.sin(angle * 2.0) * 0.05 + 0.03;
+					double vz = Math.sin(angle) * 0.16;
+					level.addParticle(glowDust, x, y, z, vx, vy, vz);
 					if (i % 2 == 0) {
-						level.addParticle(petal, x, y, z, vx * 0.7, 0.05, vz * 0.7);
+						level.addParticle(petal, x, y, z, vx * 0.8, vy + 0.03, vz * 0.8);
 					}
 				}
+				level.addParticle(ParticleTypes.END_ROD, x, y, z, 0.0, 0.04, 0.0);
 			}
 			case ARROW_HIT -> {
 				// 命中爆发：红花瓣与花尘向四周四散绽放

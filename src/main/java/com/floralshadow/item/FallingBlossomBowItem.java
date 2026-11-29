@@ -5,9 +5,11 @@ import com.floralshadow.entity.BlossomArrowEntity;
 import com.floralshadow.network.BlossomEffectPayload;
 import com.floralshadow.network.ModNetworking;
 import com.floralshadow.registry.ModDataComponents;
+import com.floralshadow.util.TooltipHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -167,55 +169,118 @@ public class FallingBlossomBowItem extends BowItem {
 
 		if (level.isClientSide()) {
 			spawnChargeParticles(level, entity, activeCore, usedTicks);
-		} else if (usedTicks == 20 && activeCore != null && level instanceof ServerLevel serverLevel) {
-			// 拉弓刚满瞬间：播放清脆共鸣音 + 向附近广播满蓄光环特效
-			serverLevel.playSound(
-					null,
-					entity.getX(), entity.getY(), entity.getZ(),
-					SoundEvents.AMETHYST_BLOCK_CHIME,
-					SoundSource.PLAYERS,
-					0.9F,
-					1.35F
-			);
-			Vec3 handPos = entity.getEyePosition().add(entity.getLookAngle().scale(0.65));
-			ModNetworking.broadcastEffect(serverLevel, BlossomEffectPayload.EffectKind.FULL_CHARGE, activeCore, handPos);
+
+			// 满蓄瞬间（usedTicks == 20）：客户端零延迟播放清晰提示音，确保射手本人必定清晰听到
+			if (usedTicks == 20) {
+				if (activeCore != null) {
+					level.playLocalSound(
+							entity.getX(), entity.getY(), entity.getZ(),
+							SoundEvents.AMETHYST_BLOCK_CHIME,
+							SoundSource.PLAYERS,
+							1.6F,
+							1.2F,
+							false
+					);
+					level.playLocalSound(
+							entity.getX(), entity.getY(), entity.getZ(),
+							SoundEvents.EXPERIENCE_ORB_PICKUP,
+							SoundSource.PLAYERS,
+							0.7F,
+							1.45F,
+							false
+					);
+				} else {
+					// 空弓满蓄也提供清脆的轻音提示
+					level.playLocalSound(
+							entity.getX(), entity.getY(), entity.getZ(),
+							SoundEvents.EXPERIENCE_ORB_PICKUP,
+							SoundSource.PLAYERS,
+							0.45F,
+							1.65F,
+							false
+					);
+				}
+			}
+		} else if (usedTicks == 20 && level instanceof ServerLevel serverLevel) {
+			Player excludeShooter = entity instanceof Player p ? p : null;
+			if (activeCore != null) {
+				// 同步向周边其他玩家播放满蓄共鸣音效，并广播满蓄脉冲花瓣环（置于镜头前 1.25 格处避免近平面裁切）
+				serverLevel.playSound(
+						excludeShooter,
+						entity.getX(), entity.getY(), entity.getZ(),
+						SoundEvents.AMETHYST_BLOCK_CHIME,
+						SoundSource.PLAYERS,
+						1.4F,
+						1.2F
+				);
+				Vec3 ringPos = entity.getEyePosition().add(entity.getLookAngle().scale(1.25)).add(0.0, -0.1, 0.0);
+				ModNetworking.broadcastEffect(serverLevel, BlossomEffectPayload.EffectKind.FULL_CHARGE, activeCore, ringPos);
+			} else {
+				serverLevel.playSound(
+						excludeShooter,
+						entity.getX(), entity.getY(), entity.getZ(),
+						SoundEvents.EXPERIENCE_ORB_PICKUP,
+						SoundSource.PLAYERS,
+						0.4F,
+						1.65F
+				);
+			}
 		}
 	}
 
 	private void spawnChargeParticles(Level level, LivingEntity entity, FlowerCoreType activeCore, int usedTicks) {
-		Vec3 origin = entity.getEyePosition().add(entity.getLookAngle().scale(0.6)).add(0.0, -0.15, 0.0);
+		// 放在视线前方 1.15 格略偏下位置，第一人称和第三人称都能清晰观赏蓄力动效
+		Vec3 look = entity.getLookAngle();
+		Vec3 origin = entity.getEyePosition().add(look.scale(1.15)).add(0.0, -0.15, 0.0);
 
 		if (activeCore == null) {
-			// 无核心基础形态：拉弓时飘落极淡的几片落叶
-			if (usedTicks % 6 == 0) {
+			// 无核心基础形态：拉弓时飘落淡绿落叶
+			if (usedTicks % 5 == 0) {
 				ColorParticleOption leaf = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, PALE_LEAF_COLOR);
 				level.addParticle(
 						leaf,
-						origin.x + (level.getRandom().nextDouble() - 0.5) * 0.45,
+						origin.x + (level.getRandom().nextDouble() - 0.5) * 0.55,
 						origin.y + 0.15,
-						origin.z + (level.getRandom().nextDouble() - 0.5) * 0.45,
-						(level.getRandom().nextDouble() - 0.5) * 0.02,
-						-0.02,
-						(level.getRandom().nextDouble() - 0.5) * 0.02
+						origin.z + (level.getRandom().nextDouble() - 0.5) * 0.55,
+						(level.getRandom().nextDouble() - 0.5) * 0.03,
+						-0.025,
+						(level.getRandom().nextDouble() - 0.5) * 0.03
 				);
 			}
 			return;
 		}
 
-		// 激活红棘心：拉弓时血色光点向弓中心汇聚，拉满后花瓣边缘持续散发辉光
-		if (usedTicks % 2 == 0) {
+		// 激活核心蓄力：血色光点向弓中心汇聚，拉满后持续环绕发光
+		int count = usedTicks >= 20 ? 3 : 2;
+		for (int i = 0; i < count; i++) {
 			double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
-			double radius = usedTicks >= 20 ? 0.35 : (0.65 - Math.min(usedTicks, 20) * 0.02);
+			double radius = usedTicks >= 20 ? 0.32 : (0.72 - Math.min(usedTicks, 20) * 0.022);
 			double sx = origin.x + Math.cos(angle) * radius;
 			double sy = origin.y + (level.getRandom().nextDouble() - 0.5) * 0.35;
 			double sz = origin.z + Math.sin(angle) * radius;
-			int color = usedTicks >= 20 ? activeCore.glowColor() : activeCore.primaryColor();
+			DustColorTransitionOptions ribbonDust = new DustColorTransitionOptions(
+					activeCore.glowColor(),
+					activeCore.primaryColor(),
+					usedTicks >= 20 ? 1.15F : 0.85F
+			);
 			level.addParticle(
-					new DustParticleOptions(color, usedTicks >= 20 ? 0.95F : 0.7F),
+					ribbonDust,
 					sx, sy, sz,
-					(origin.x - sx) * 0.18,
-					(origin.y - sy) * 0.18,
-					(origin.z - sz) * 0.18
+					(origin.x - sx) * 0.22,
+					(origin.y - sy) * 0.22,
+					(origin.z - sz) * 0.22
+			);
+		}
+		if (usedTicks >= 20 && usedTicks % 3 == 0) {
+			ColorParticleOption petal = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, activeCore.primaryColorArgb());
+			level.addParticle(
+					petal,
+					origin.x + (level.getRandom().nextDouble() - 0.5) * 0.4,
+					origin.y + (level.getRandom().nextDouble() - 0.5) * 0.3,
+					origin.z + (level.getRandom().nextDouble() - 0.5) * 0.4,
+					(level.getRandom().nextDouble() - 0.5) * 0.04,
+					0.015,
+					(level.getRandom().nextDouble() - 0.5) * 0.04
 			);
 		}
 	}
@@ -373,6 +438,16 @@ public class FallingBlossomBowItem extends BowItem {
 		arrow.configureCombatStats(damage, splitArrow, flame, punchLevel);
 		arrow.shootWithYawOffset(shooter, yawOffsetDeg, speed, splitArrow ? 0.6F : 1.0F);
 		level.addFreshEntity(arrow);
+
+		// 离弦瞬间在弓口释放一簇花尘，让射击起手更有冲击感
+		if (yawOffsetDeg == 0.0F) {
+			Vec3 muzzle = shooter.getEyePosition().add(shooter.getLookAngle().scale(1.0));
+			level.sendParticles(
+					new DustColorTransitionOptions(coreType.glowColor(), coreType.primaryColor(), isCrit ? 1.5F : 1.25F),
+					muzzle.x, muzzle.y, muzzle.z,
+					10, 0.22, 0.22, 0.22, 0.04
+			);
+		}
 	}
 
 	/**
@@ -418,7 +493,7 @@ public class FallingBlossomBowItem extends BowItem {
 	) {
 		ItemStack core = getCoreStack(stack);
 		if (core.isEmpty()) {
-			tooltipAdder.accept(Component.translatable("tooltip.floral_shadow.bow_no_core").withStyle(ChatFormatting.GRAY));
+			TooltipHelper.addWrapped(tooltipAdder, Component.translatable("tooltip.floral_shadow.bow_no_core").withStyle(ChatFormatting.GRAY));
 		} else if (core.getItem() instanceof BlossomCoreItem coreItem) {
 			FlowerCoreType type = coreItem.getCoreType();
 			int remaining = BlossomCoreItem.getRemainingDurability(core);
@@ -455,6 +530,6 @@ public class FallingBlossomBowItem extends BowItem {
 			}
 		}
 
-		tooltipAdder.accept(Component.translatable("tooltip.floral_shadow.bow_open_gui_hint").withStyle(ChatFormatting.DARK_GRAY));
+		TooltipHelper.addWrapped(tooltipAdder, Component.translatable("tooltip.floral_shadow.bow_open_gui_hint").withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

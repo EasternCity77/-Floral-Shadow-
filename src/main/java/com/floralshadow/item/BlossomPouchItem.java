@@ -3,6 +3,7 @@ package com.floralshadow.item;
 import com.floralshadow.core.FlowerCoreType;
 import com.floralshadow.menu.BlossomPouchMenu;
 import com.floralshadow.registry.ModDataComponents;
+import com.floralshadow.util.TooltipHelper;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
@@ -228,7 +229,7 @@ public class BlossomPouchItem extends Item {
 			}
 		}
 		if (total == 0) {
-			tooltipAdder.accept(Component.translatable("tooltip.floral_shadow.pouch_empty").withStyle(ChatFormatting.GRAY));
+			TooltipHelper.addWrapped(tooltipAdder, Component.translatable("tooltip.floral_shadow.pouch_empty").withStyle(ChatFormatting.GRAY));
 		} else {
 			tooltipAdder.accept(Component.translatable("tooltip.floral_shadow.pouch_total", total).withStyle(ChatFormatting.YELLOW));
 			for (Map.Entry<FlowerCoreType, Integer> entry : counts.entrySet()) {
@@ -241,6 +242,6 @@ public class BlossomPouchItem extends Item {
 				);
 			}
 		}
-		tooltipAdder.accept(Component.translatable("tooltip.floral_shadow.pouch_hint").withStyle(ChatFormatting.DARK_GRAY));
+		TooltipHelper.addWrapped(tooltipAdder, Component.translatable("tooltip.floral_shadow.pouch_hint").withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

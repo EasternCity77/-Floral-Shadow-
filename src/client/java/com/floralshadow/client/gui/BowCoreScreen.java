@@ -50,6 +50,8 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 			status = Component.translatable("gui.floral_shadow.bow_core.durability", rem, core.getMaxDamage());
 			color = BlossomCoreItem.isWithered(core) ? 0xFFC27A1A : 0xFF2E7D47;
 		}
-		graphics.centeredText(this.font, status, x + this.imageWidth / 2, y + 60, color);
+		// 在插槽花环下方留出充足间距展示状态文字（关闭阴影，在浅色羊皮纸背景上更清晰锐利）
+		int textWidth = this.font.width(status);
+		graphics.text(this.font, status, x + (this.imageWidth - textWidth) / 2, y + 61, color, false);
 	}
 }

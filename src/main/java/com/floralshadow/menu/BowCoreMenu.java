@@ -48,8 +48,8 @@ public class BowCoreMenu extends AbstractContainerMenu {
 			this.coreContainer.setItem(0, existing);
 		}
 
-		// 中央唯一的核心插槽 (x=80, y=35)
-		this.addSlot(new Slot(this.coreContainer, 0, 80, 35) {
+		// 中央唯一的核心插槽 (x=80, y=27，为下方核心状态文字留足留白避免重叠)
+		this.addSlot(new Slot(this.coreContainer, 0, 80, 27) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.getItem() instanceof BlossomCoreItem;

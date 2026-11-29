@@ -1,6 +1,7 @@
 package com.floralshadow.item;
 
 import com.floralshadow.core.FlowerCoreType;
+import com.floralshadow.util.TooltipHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -42,7 +43,8 @@ public class BlossomDewItem extends Item {
 			Consumer<Component> tooltipAdder,
 			TooltipFlag flag
 	) {
-		tooltipAdder.accept(
+		TooltipHelper.addWrapped(
+				tooltipAdder,
 				Component.translatable(
 						"tooltip.floral_shadow.blossom_dew",
 						REPAIR_PER_BOTTLE,

@@ -1,6 +1,7 @@
 package com.floralshadow.item;
 
 import com.floralshadow.core.FlowerCoreType;
+import com.floralshadow.util.TooltipHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -38,6 +39,9 @@ public class FlowerDustItem extends Item {
 			Consumer<Component> tooltipAdder,
 			TooltipFlag flag
 	) {
-		tooltipAdder.accept(Component.translatable("tooltip.floral_shadow.flower_dust").withStyle(ChatFormatting.GRAY));
+		TooltipHelper.addWrapped(
+				tooltipAdder,
+				Component.translatable("tooltip.floral_shadow.flower_dust").withStyle(ChatFormatting.GRAY)
+		);
 	}
 }
