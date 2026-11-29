@@ -1,5 +1,6 @@
 package com.floralshadow.client.render.bow;
 
+import com.floralshadow.core.FlowerCoreType;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -11,244 +12,589 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 
 /**
- * 落芳弓 3D 优雅反曲藤蔓弓骨骼模型（M3.1 原版 Minecraft 精致体素风）：
- * - 局部坐标系以中央握把为原点 (0,0,0)：+Y 上弓臂、-Y 下弓臂、-X 弓背朝前（射箭方向）、+X 拉弦方向、±Z 左右立体宽度；
- * - 6 套专属体素皮肤共用一套精密 UV 图集（64×64）；
- * - 实时物理动画：
- *   1. 双 S 反曲上下弓臂随 pullProgress 柔和受力向后弯折（0° → ±11°）；
- *   2. 正向运动学精确追踪弓梢弦槽 3D 坐标，驱动上下两段发光弦 144Hz 丝滑绷紧成 V 字（零脱节、零穿模）；
- *   3. 拉弓时自动搭上 3D 立体花光箭随搭弦点同步后拉；
- *   4. 弓背中央预留「花神核心神龛基座」（M3.1 为 3D 自转结晶胚胎占位，M3.2 直接在此枢轴接入 5 朵专属 3D 旋转盛放主花！）。
+ * 落芳弓 M3-A1 高精 5 段棱角倒角流线反曲弓主干 + 核心专属三维异形外挂骨骼（128×128 UV）：
+ * - 告别粗方砖硬拼：上下弓臂均升级为 5 段渐细双层十字倒角流线曲面 + 金属衔接箍环；
+ * - 分布式柔性弯弓物理：拉弓时 5 段弓臂按弹性曲线渐进弯折，FK 正向运动学精确追踪弓梢弦槽并死锁细发光 V 字弦；
+ * - 「五核五形」异形外挂随弓臂同步弯曲（M3-A1 率先精雕 3 态剪影）：
+ *   1. 空弓：0.30 纤细螺旋翠绿藤条 + 0.16 轻薄多角度舒展嫩叶 + 简约原木箭；
+ *   2. 🌹 红棘心：鎏金荆棘护手刺冠 + 弓臂外脊 8 根锋锐后掠血红棘刃 + 血玫瑰尖瓣弓梢 + 血棘倒钩战矛箭；
+ *   3. 🥀 枯荣咒：打破对称！不对称扭曲漆黑枯木枝杈 + 惨白尖利骨棘 + 残缺黑曜石魔爪梢 + 灵魂青鬼火长矛箭！
  */
 public final class FallingBlossomBowModel extends Model<BowRenderState> {
-	// 与骨骼定义完全一致的正向运动学常数（单位：体素，1.0 = 1/16 格）
-	private static final float LIMB_ROOT_Y = 2.8F;
-	private static final float SHOULDER_LEN = 4.3F;
-	private static final float BELLY_LEN = 4.1F;
-	private static final float TIP_ANCHOR_X = 0.55F;
-	private static final float TIP_ANCHOR_Y = 2.35F;
+	// 5 段流线反曲弓臂精确 FK 常量（单位：体素，1.0 = 1/16 方块）
+	private static final float ROOT_Y = 2.3F;
+	private static final float L1 = 2.6F;
+	private static final float L2 = 2.7F;
+	private static final float L3 = 2.6F;
+	private static final float L4 = 2.3F;
+	private static final float TIP_ANCHOR_X = 0.35F;
+	private static final float TIP_ANCHOR_Y = 1.65F;
 
-	private static final float BASE_SHOULDER_DEG = -15.0F;
-	private static final float BASE_BELLY_DEG = -22.0F;
-	private static final float BASE_TIP_DEG = 50.0F;
-	private static final float MAX_BEND_DEG = 10.5F;
-	private static final float MAX_STRING_PULL = 6.2F;
+	private static final float A1_BASE = -8.0F;
+	private static final float A2_REL = -14.0F;
+	private static final float A3_REL = -16.0F;
+	private static final float A4_REL = 20.0F;
+	private static final float A5_REL = 36.0F;
 
-	private final ModelPart upperLimb;
-	private final ModelPart lowerLimb;
+	// 分布式柔性弯曲角度（总弯折 11.5° 自然分配到 s1/s2/s3 三段，呈现优雅弓弧！）
+	private static final float BEND_S1 = -4.5F;
+	private static final float BEND_S2 = -4.0F;
+	private static final float BEND_S3 = -3.0F;
+	private static final float MAX_STRING_PULL = 6.4F;
+
+	// 弓臂骨骼引用（用于动态弯曲与显隐各核心专属外挂）
+	private final ModelPart upperS1, upperS2, upperS3;
+	private final ModelPart lowerS1, lowerS2, lowerS3;
+
+	// 各核心专属弓身外挂构件组
+	private final ModelPart[] emptyDecorParts;
+	private final ModelPart[] redthornDecorParts;
+	private final ModelPart[] witherDecorParts;
+
+	// 实时动态双段发光弓弦 + 3 套专属立体箭矢
 	private final ModelPart upperString;
 	private final ModelPart lowerString;
-	private final ModelPart nockedArrow;
-	private final ModelPart coreGem;
+	private final ModelPart arrowRoot;
+	private final ModelPart arrowDefault;
+	private final ModelPart arrowRedthorn;
+	private final ModelPart arrowWither;
 
 	public FallingBlossomBowModel(ModelPart root) {
 		super(root, RenderTypes::entityCutout);
+
 		ModelPart grip = root.getChild("grip");
-		this.coreGem = grip.getChild("core_gem");
-		this.upperLimb = root.getChild("upper_limb");
-		this.lowerLimb = root.getChild("lower_limb");
+		ModelPart gripEmpty = grip.getChild("grip_empty");
+		ModelPart gripRedthorn = grip.getChild("grip_redthorn");
+		ModelPart gripWither = grip.getChild("grip_wither");
+
+		this.upperS1 = root.getChild("upper_s1");
+		this.upperS2 = this.upperS1.getChild("upper_s2");
+		this.upperS3 = this.upperS2.getChild("upper_s3");
+		ModelPart upperS4 = this.upperS3.getChild("upper_s4");
+		ModelPart upperS5 = upperS4.getChild("upper_s5");
+
+		this.lowerS1 = root.getChild("lower_s1");
+		this.lowerS2 = this.lowerS1.getChild("lower_s2");
+		this.lowerS3 = this.lowerS2.getChild("lower_s3");
+		ModelPart lowerS4 = this.lowerS3.getChild("lower_s4");
+		ModelPart lowerS5 = lowerS4.getChild("lower_s5");
+
+		this.emptyDecorParts = new ModelPart[]{
+				gripEmpty,
+				upperS1.getChild("u1_empty"), upperS2.getChild("u2_empty"), upperS4.getChild("u4_empty"), upperS5.getChild("u5_empty"),
+				lowerS1.getChild("l1_empty"), lowerS2.getChild("l2_empty"), lowerS4.getChild("l4_empty"), lowerS5.getChild("l5_empty")
+		};
+		this.redthornDecorParts = new ModelPart[]{
+				gripRedthorn,
+				upperS1.getChild("u1_redthorn"), upperS2.getChild("u2_redthorn"), upperS3.getChild("u3_redthorn"), upperS5.getChild("u5_redthorn"),
+				lowerS1.getChild("l1_redthorn"), lowerS2.getChild("l2_redthorn"), lowerS3.getChild("l3_redthorn"), lowerS5.getChild("l5_redthorn")
+		};
+		this.witherDecorParts = new ModelPart[]{
+				gripWither,
+				upperS1.getChild("u1_wither"), upperS2.getChild("u2_wither"), upperS3.getChild("u3_wither"), upperS5.getChild("u5_wither"),
+				lowerS1.getChild("l1_wither"), lowerS2.getChild("l2_wither"), lowerS4.getChild("l4_wither"), lowerS5.getChild("l5_wither")
+		};
+
 		this.upperString = root.getChild("upper_string");
 		this.lowerString = root.getChild("lower_string");
-		this.nockedArrow = root.getChild("nocked_arrow");
+		this.arrowRoot = root.getChild("arrow_root");
+		this.arrowDefault = this.arrowRoot.getChild("arrow_default");
+		this.arrowRedthorn = this.arrowRoot.getChild("arrow_redthorn");
+		this.arrowWither = this.arrowRoot.getChild("arrow_wither");
+	}
+
+	/**
+	 * 纯函数 5 段正向运动学：根据当前 BowRenderState 精确计算上弓梢弦槽坐标 [tipX, tipY]，
+	 * 供弓弦与枯荣咒悬空公转魂晶共用，彻底避免 26.3 延迟渲染队列的跨帧状态竞争。
+	 */
+	public static float[] computeUpperTipAnchor(BowRenderState state) {
+		float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
+		float smoothPull = pull * pull * (3.0F - 2.0F * pull);
+		float fullVibe = state.isFullCharge() ? Mth.sin(state.animTimeSec() * 40.0F) * 0.006F : 0.0F;
+
+		float a1 = A1_BASE * Mth.DEG_TO_RAD + (smoothPull * BEND_S1) * Mth.DEG_TO_RAD + fullVibe;
+		float a2 = a1 + A2_REL * Mth.DEG_TO_RAD + (smoothPull * BEND_S2) * Mth.DEG_TO_RAD;
+		float a3 = a2 + A3_REL * Mth.DEG_TO_RAD + (smoothPull * BEND_S3) * Mth.DEG_TO_RAD;
+		float a4 = a3 + A4_REL * Mth.DEG_TO_RAD;
+		float a5 = a4 + A5_REL * Mth.DEG_TO_RAD;
+
+		float x = 0.0F;
+		float y = ROOT_Y;
+		x += -L1 * Mth.sin(a1); y += L1 * Mth.cos(a1);
+		x += -L2 * Mth.sin(a2); y += L2 * Mth.cos(a2);
+		x += -L3 * Mth.sin(a3); y += L3 * Mth.cos(a3);
+		x += -L4 * Mth.sin(a4); y += L4 * Mth.cos(a4);
+		float tipX = x + TIP_ANCHOR_X * Mth.cos(a5) - TIP_ANCHOR_Y * Mth.sin(a5);
+		float tipY = y + TIP_ANCHOR_X * Mth.sin(a5) + TIP_ANCHOR_Y * Mth.cos(a5);
+		return new float[]{tipX, tipY};
 	}
 
 	public static LayerDefinition createLayerDefinition() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
 
-		// ==================== 1. 中央雕刻握把 + 鎏金护手 + 护花神龛 ====================
+		// ==================== 1. 中央精雕收腰八角握把 + 双阶护环 + 神龛托座 ====================
 		PartDefinition grip = root.addOrReplaceChild("grip",
 				CubeListBuilder.create()
-						// 皮革/丝绸交叉缠绕主握把
-						.texOffs(0, 44).addBox(-1.2F, -2.8F, -0.95F, 2.0F, 5.6F, 1.9F)
-						// 上下鎏金立体护手箍环
-						.texOffs(24, 0).addBox(-2.2F, 2.0F, -1.25F, 3.2F, 1.15F, 2.5F)
-						.texOffs(24, 0).addBox(-2.2F, -3.15F, -1.25F, 3.2F, 1.15F, 2.5F)
-						// 弓背前方护花雕花托座（朝 -X 突出）
-						.texOffs(24, 0).addBox(-2.75F, -1.6F, -1.1F, 1.65F, 3.2F, 2.2F)
-						// 护座左右优雅侧翼装饰
-						.texOffs(24, 6).addBox(-2.4F, -2.1F, -1.45F, 1.1F, 4.2F, 0.45F)
-						.texOffs(24, 6).addBox(-2.4F, -2.1F, 1.0F, 1.1F, 4.2F, 0.45F)
-						// 握把侧边攀爬青藤装饰带
-						.texOffs(44, 0).addBox(-1.45F, -1.2F, -1.15F, 2.45F, 0.9F, 2.3F)
-						.texOffs(44, 4).addBox(-1.45F, 0.7F, -1.15F, 2.45F, 0.85F, 2.3F),
+						// 十字倒角八角丝绸缠绕握把（纤细优雅收腰，告别方砖感）
+						.texOffs(96, 32).addBox(-0.85F, -2.35F, -0.58F, 1.45F, 4.7F, 1.16F)
+						.texOffs(96, 32).addBox(-0.62F, -2.35F, -0.82F, 1.0F, 4.7F, 1.64F)
+						// 上下两阶精工金属护手箍环
+						.texOffs(32, 0).addBox(-1.35F, 1.75F, -0.95F, 2.2F, 0.72F, 1.9F)
+						.texOffs(32, 0).addBox(-1.15F, 2.30F, -0.78F, 1.85F, 0.45F, 1.56F)
+						.texOffs(32, 0).addBox(-1.35F, -2.47F, -0.95F, 2.2F, 0.72F, 1.9F)
+						.texOffs(32, 0).addBox(-1.15F, -2.75F, -0.78F, 1.85F, 0.45F, 1.56F)
+						// 弓背正前流线雕花主花神龛底座（向 -X 伸出优雅承托花朵）
+						.texOffs(32, 0).addBox(-2.15F, -1.15F, -0.85F, 1.45F, 2.3F, 1.7F)
+						.texOffs(32, 6).addBox(-2.45F, -0.65F, -0.58F, 0.55F, 1.3F, 1.16F),
 				PartPose.ZERO
 		);
 
-		// M3.1 发光花芯结晶占位体（位于 (-3.35, 0, 0)，M3.2 将在此枢轴升级为 5 朵专属 3D 旋转盛放主花！）
-		grip.addOrReplaceChild("core_gem",
+		// 握把外挂 - 空弓：纤细斜绕翠绿嫩藤 + 微型双叶
+		PartDefinition gripEmpty = grip.addOrReplaceChild("grip_empty", CubeListBuilder.create(), PartPose.ZERO);
+		gripEmpty.addOrReplaceChild("ge_vine1",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-1.05F, -0.18F, -0.92F, 1.85F, 0.34F, 1.84F),
+				PartPose.offsetAndRotation(0.0F, 0.65F, 0.0F, 0.25F, 0.0F, 0.32F)
+		);
+		gripEmpty.addOrReplaceChild("ge_vine2",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-1.05F, -0.18F, -0.92F, 1.85F, 0.34F, 1.84F),
+				PartPose.offsetAndRotation(0.0F, -0.65F, 0.0F, -0.25F, 0.0F, -0.30F)
+		);
+		gripEmpty.addOrReplaceChild("ge_leaf",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-1.35F, -0.45F, -0.10F, 1.35F, 0.90F, 0.20F),
+				PartPose.offsetAndRotation(-1.8F, 1.0F, 0.85F, 0.35F, -0.45F, 0.45F)
+		);
+
+		// 握把外挂 - 🌹 红棘心：华丽鎏金荆棘护手刺冠（4 根微弯尖刺护翼环抱中央玫瑰！）
+		PartDefinition gripRed = grip.addOrReplaceChild("grip_redthorn", CubeListBuilder.create(), PartPose.ZERO);
+		gripRed.addOrReplaceChild("gr_wing_ul",
 				CubeListBuilder.create()
-						.texOffs(0, 24).addBox(-0.95F, -0.95F, -0.95F, 1.9F, 1.9F, 1.9F)
-						.texOffs(24, 2).addBox(-0.45F, -1.35F, -0.45F, 0.9F, 2.7F, 0.9F),
-				PartPose.offset(-3.35F, 0.0F, 0.0F)
+						.texOffs(32, 0).addBox(-0.22F, 0.0F, -0.22F, 0.44F, 2.5F, 0.44F)
+						.texOffs(32, 32).addBox(-0.18F, 2.2F, -0.18F, 0.36F, 1.35F, 0.36F),
+				PartPose.offsetAndRotation(-1.55F, 1.35F, 0.85F, 0.32F, 0.28F, 0.72F)
 		);
-
-		// ==================== 2. 上反曲藤蔓弓臂（3 段 S 形优雅反曲） ====================
-		PartDefinition upperLimb = root.addOrReplaceChild("upper_limb",
-				CubeListBuilder.create(),
-				PartPose.offset(0.0F, LIMB_ROOT_Y, 0.0F)
-		);
-
-		PartDefinition upperShoulder = upperLimb.addOrReplaceChild("upper_shoulder",
+		gripRed.addOrReplaceChild("gr_wing_ur",
 				CubeListBuilder.create()
-						// 第 1 段木弓肩
-						.texOffs(0, 0).addBox(-1.0F, 0.0F, -0.85F, 1.9F, 4.55F, 1.7F)
-						// 立体缠绕青藤环 + 错落侧向青叶
-						.texOffs(44, 0).addBox(-1.25F, 1.15F, -1.08F, 2.35F, 1.25F, 2.16F)
-						.texOffs(44, 6).addBox(-1.65F, 2.3F, 0.45F, 1.0F, 1.55F, 0.85F)
-						.texOffs(44, 8).addBox(-1.55F, 0.55F, -1.25F, 0.9F, 1.3F, 0.75F),
-				PartPose.rotation(0.0F, 0.0F, BASE_SHOULDER_DEG * Mth.DEG_TO_RAD)
+						.texOffs(32, 0).addBox(-0.22F, 0.0F, -0.22F, 0.44F, 2.5F, 0.44F)
+						.texOffs(32, 32).addBox(-0.18F, 2.2F, -0.18F, 0.36F, 1.35F, 0.36F),
+				PartPose.offsetAndRotation(-1.55F, 1.35F, -0.85F, -0.32F, -0.28F, 0.72F)
 		);
-
-		PartDefinition upperBelly = upperShoulder.addOrReplaceChild("upper_belly",
+		gripRed.addOrReplaceChild("gr_wing_dl",
 				CubeListBuilder.create()
-						// 第 2 段渐细木弓腹
-						.texOffs(0, 4).addBox(-0.85F, 0.0F, -0.7F, 1.6F, 4.35F, 1.4F)
-						// 弓腹青藤 + 发光侧芽花苞
-						.texOffs(44, 2).addBox(-1.1F, 1.35F, -0.92F, 2.1F, 1.15F, 1.84F)
-						.texOffs(0, 26).addBox(-1.45F, 2.15F, -0.55F, 1.0F, 1.15F, 1.1F),
-				PartPose.offsetAndRotation(0.0F, SHOULDER_LEN, 0.0F, 0.0F, 0.0F, BASE_BELLY_DEG * Mth.DEG_TO_RAD)
+						.texOffs(32, 0).addBox(-0.22F, -2.5F, -0.22F, 0.44F, 2.5F, 0.44F)
+						.texOffs(32, 32).addBox(-0.18F, -3.55F, -0.18F, 0.36F, 1.35F, 0.36F),
+				PartPose.offsetAndRotation(-1.55F, -1.35F, 0.85F, -0.32F, 0.28F, -0.72F)
 		);
-
-		upperBelly.addOrReplaceChild("upper_tip",
+		gripRed.addOrReplaceChild("gr_wing_dr",
 				CubeListBuilder.create()
-						// 第 3 段向外优雅反翘的金属包边弓梢
-						.texOffs(24, 0).addBox(-0.65F, -0.2F, -0.58F, 1.25F, 3.2F, 1.16F)
-						// 弓梢末端饱满立雕花苞
-						.texOffs(0, 24).addBox(-0.95F, 2.15F, -0.82F, 1.65F, 1.65F, 1.64F)
-						// 弦槽精致小扣钩
-						.texOffs(24, 8).addBox(0.35F, 2.05F, -0.45F, 0.6F, 0.7F, 0.9F),
-				PartPose.offsetAndRotation(0.0F, BELLY_LEN, 0.0F, 0.0F, 0.0F, BASE_TIP_DEG * Mth.DEG_TO_RAD)
+						.texOffs(32, 0).addBox(-0.22F, -2.5F, -0.22F, 0.44F, 2.5F, 0.44F)
+						.texOffs(32, 32).addBox(-0.18F, -3.55F, -0.18F, 0.36F, 1.35F, 0.36F),
+				PartPose.offsetAndRotation(-1.55F, -1.35F, -0.85F, 0.32F, -0.28F, -0.72F)
 		);
 
-		// ==================== 3. 下反曲藤蔓弓臂（与上弓臂严格镜像对称，藤叶错落灵动） ====================
-		PartDefinition lowerLimb = root.addOrReplaceChild("lower_limb",
-				CubeListBuilder.create(),
-				PartPose.offset(0.0F, -LIMB_ROOT_Y, 0.0F)
-		);
-
-		PartDefinition lowerShoulder = lowerLimb.addOrReplaceChild("lower_shoulder",
+		// 握把外挂 - 🥀 枯荣咒：不对称残缺黑曜石骨笼护爪（惨白尖骨刺斜伸护持凋零玫瑰）
+		PartDefinition gripWither = grip.addOrReplaceChild("grip_wither", CubeListBuilder.create(), PartPose.ZERO);
+		gripWither.addOrReplaceChild("gw_bone_top",
 				CubeListBuilder.create()
-						.texOffs(0, 0).addBox(-1.0F, -4.55F, -0.85F, 1.9F, 4.55F, 1.7F)
-						.texOffs(44, 0).addBox(-1.25F, -2.4F, -1.08F, 2.35F, 1.25F, 2.16F)
-						.texOffs(44, 6).addBox(-1.65F, -3.85F, -1.3F, 1.0F, 1.55F, 0.85F)
-						.texOffs(44, 8).addBox(-1.55F, -1.85F, 0.5F, 0.9F, 1.3F, 0.75F),
-				PartPose.rotation(0.0F, 0.0F, -BASE_SHOULDER_DEG * Mth.DEG_TO_RAD)
+						.texOffs(32, 32).addBox(-0.26F, 0.0F, -0.26F, 0.52F, 2.8F, 0.52F)
+						.texOffs(32, 32).addBox(-0.18F, 2.5F, -0.18F, 0.36F, 1.4F, 0.36F),
+				PartPose.offsetAndRotation(-1.6F, 1.55F, 0.72F, 0.42F, 0.15F, 0.92F)
+		);
+		gripWither.addOrReplaceChild("gw_bone_mid",
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.22F, -2.4F, -0.22F, 0.44F, 2.4F, 0.44F),
+				PartPose.offsetAndRotation(-1.45F, -1.2F, -0.82F, 0.52F, -0.20F, -1.05F)
+		);
+		gripWither.addOrReplaceChild("gw_thorn_spike",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.25F, 0.0F, -0.25F, 0.50F, 2.1F, 0.50F),
+				PartPose.offsetAndRotation(-1.2F, -1.9F, 0.65F, -0.35F, 0.40F, -0.62F)
 		);
 
-		PartDefinition lowerBelly = lowerShoulder.addOrReplaceChild("lower_belly",
+		// ==================== 2. 上反曲 5 段棱角流线弓臂 + 3 套核心异形外挂 ====================
+		PartDefinition u1 = root.addOrReplaceChild("upper_s1",
+				beveledLimbCubes(1.22F, L1 + 0.25F, 0.96F, true),
+				PartPose.offsetAndRotation(0.0F, ROOT_Y, 0.0F, 0.0F, 0.0F, A1_BASE * Mth.DEG_TO_RAD)
+		);
+		addEmptyUpperVine(u1, "u1_empty", 1.1F, 0.85F, 1.0F);
+		addRedthornUpperSpike(u1, "u1_redthorn", 1.25F, 2.1F, 0.62F);
+		addWitherUpperBranch1(u1, "u1_wither");
+
+		PartDefinition u2 = u1.addOrReplaceChild("upper_s2",
+				beveledLimbCubes(1.08F, L2 + 0.25F, 0.84F, true),
+				PartPose.offsetAndRotation(0.0F, L1, 0.0F, 0.0F, 0.0F, A2_REL * Mth.DEG_TO_RAD)
+		);
+		addEmptyUpperVine(u2, "u2_empty", 1.2F, -0.78F, -1.0F);
+		addRedthornUpperSpike(u2, "u2_redthorn", 1.35F, 2.5F, 0.56F);
+		addWitherUpperBranch2(u2, "u2_wither");
+
+		PartDefinition u3 = u2.addOrReplaceChild("upper_s3",
+				beveledLimbCubes(0.92F, L3 + 0.22F, 0.72F, true),
+				PartPose.offsetAndRotation(0.0F, L2, 0.0F, 0.0F, 0.0F, A3_REL * Mth.DEG_TO_RAD)
+		);
+		addRedthornUpperSpike(u3, "u3_redthorn", 1.15F, 2.25F, 0.48F);
+		addWitherUpperBoneSpur(u3, "u3_wither");
+
+		PartDefinition u4 = u3.addOrReplaceChild("upper_s4",
+				beveledLimbCubes(0.76F, L4 + 0.20F, 0.60F, true),
+				PartPose.offsetAndRotation(0.0F, L3, 0.0F, 0.0F, 0.0F, A4_REL * Mth.DEG_TO_RAD)
+		);
+		addEmptyUpperVine(u4, "u4_empty", 1.0F, 0.58F, 1.0F);
+
+		PartDefinition u5 = u4.addOrReplaceChild("upper_s5",
 				CubeListBuilder.create()
-						.texOffs(0, 4).addBox(-0.85F, -4.35F, -0.7F, 1.6F, 4.35F, 1.4F)
-						.texOffs(44, 2).addBox(-1.1F, -2.5F, -0.92F, 2.1F, 1.15F, 1.84F)
-						.texOffs(0, 26).addBox(-1.45F, -3.3F, -0.55F, 1.0F, 1.15F, 1.1F),
-				PartPose.offsetAndRotation(0.0F, -SHOULDER_LEN, 0.0F, 0.0F, 0.0F, -BASE_BELLY_DEG * Mth.DEG_TO_RAD)
+						// 精雕鎏金反曲弓梢主骨 + 弦槽卡扣
+						.texOffs(32, 0).addBox(-0.34F, -0.15F, -0.28F, 0.68F, 2.15F, 0.56F)
+						.texOffs(32, 0).addBox(-0.24F, -0.15F, -0.36F, 0.48F, 2.0F, 0.72F)
+						.texOffs(32, 6).addBox(0.16F, 1.40F, -0.24F, 0.36F, 0.46F, 0.48F),
+				PartPose.offsetAndRotation(0.0F, L4, 0.0F, 0.0F, 0.0F, A5_REL * Mth.DEG_TO_RAD)
 		);
-
-		lowerBelly.addOrReplaceChild("lower_tip",
+		// 空弓上梢：微雕双叶嫩蕾
+		PartDefinition u5Empty = u5.addOrReplaceChild("u5_empty", CubeListBuilder.create(), PartPose.ZERO);
+		u5Empty.addOrReplaceChild("u5_bud",
+				CubeListBuilder.create().texOffs(96, 0).addBox(-0.38F, 1.85F, -0.38F, 0.76F, 1.05F, 0.76F),
+				PartPose.ZERO
+		);
+		u5Empty.addOrReplaceChild("u5_leaf",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.75F, 1.55F, -0.09F, 0.85F, 1.25F, 0.18F),
+				PartPose.rotation(0.0F, 0.35F, 0.42F)
+		);
+		// 红棘上梢：锋锐血玫瑰尖瓣刀刃梢！
+		PartDefinition u5Red = u5.addOrReplaceChild("u5_redthorn", CubeListBuilder.create(), PartPose.ZERO);
+		u5Red.addOrReplaceChild("u5_blade",
 				CubeListBuilder.create()
-						.texOffs(24, 0).addBox(-0.65F, -3.0F, -0.58F, 1.25F, 3.2F, 1.16F)
-						.texOffs(0, 24).addBox(-0.95F, -3.8F, -0.82F, 1.65F, 1.65F, 1.64F)
-						.texOffs(24, 8).addBox(0.35F, -2.75F, -0.45F, 0.6F, 0.7F, 0.9F),
-				PartPose.offsetAndRotation(0.0F, -BELLY_LEN, 0.0F, 0.0F, 0.0F, -BASE_TIP_DEG * Mth.DEG_TO_RAD)
+						.texOffs(32, 32).addBox(-0.55F, 1.35F, -0.15F, 0.85F, 2.35F, 0.30F)
+						.texOffs(96, 0).addBox(-0.95F, 2.45F, -0.11F, 0.72F, 1.65F, 0.22F),
+				PartPose.rotation(0.0F, 0.0F, 0.22F)
+		);
+		// 枯荣上梢：漆黑锯齿骨爪弯钩梢！
+		PartDefinition u5Wither = u5.addOrReplaceChild("u5_wither", CubeListBuilder.create(), PartPose.ZERO);
+		u5Wither.addOrReplaceChild("u5_hook",
+				CubeListBuilder.create()
+						.texOffs(32, 0).addBox(-0.45F, 1.55F, -0.22F, 0.65F, 1.95F, 0.44F)
+						.texOffs(32, 32).addBox(-0.98F, 2.85F, -0.14F, 0.95F, 0.55F, 0.28F)
+						.texOffs(64, 32).addBox(-0.32F, 3.25F, -0.18F, 0.52F, 0.85F, 0.36F),
+				PartPose.rotation(0.0F, 0.0F, -0.18F)
 		);
 
-		// ==================== 4. 实时动态双段发光弓弦（单位长 1.0，每帧由 FK 精确拉伸旋转连接弓梢与搭弦点！） ====================
+		// ==================== 3. 下反曲 5 段棱角流线弓臂（流线主干镜像，枯荣外挂故意非对称！） ====================
+		PartDefinition l1 = root.addOrReplaceChild("lower_s1",
+				beveledLimbCubes(1.22F, L1 + 0.25F, 0.96F, false),
+				PartPose.offsetAndRotation(0.0F, -ROOT_Y, 0.0F, 0.0F, 0.0F, -A1_BASE * Mth.DEG_TO_RAD)
+		);
+		addEmptyLowerVine(l1, "l1_empty", -1.1F, -0.85F, -1.0F);
+		addRedthornLowerSpike(l1, "l1_redthorn", -1.25F, 2.1F, 0.62F);
+		addWitherLowerBranch1(l1, "l1_wither");
+
+		PartDefinition l2 = l1.addOrReplaceChild("lower_s2",
+				beveledLimbCubes(1.08F, L2 + 0.25F, 0.84F, false),
+				PartPose.offsetAndRotation(0.0F, -L1, 0.0F, 0.0F, 0.0F, -A2_REL * Mth.DEG_TO_RAD)
+		);
+		addEmptyLowerVine(l2, "l2_empty", -1.2F, 0.78F, 1.0F);
+		addRedthornLowerSpike(l2, "l2_redthorn", -1.35F, 2.5F, 0.56F);
+		addWitherLowerBranch2(l2, "l2_wither");
+
+		PartDefinition l3 = l2.addOrReplaceChild("lower_s3",
+				beveledLimbCubes(0.92F, L3 + 0.22F, 0.72F, false),
+				PartPose.offsetAndRotation(0.0F, -L2, 0.0F, 0.0F, 0.0F, -A3_REL * Mth.DEG_TO_RAD)
+		);
+		addRedthornLowerSpike(l3, "l3_redthorn", -1.15F, 2.25F, 0.48F);
+
+		PartDefinition l4 = l3.addOrReplaceChild("lower_s4",
+				beveledLimbCubes(0.76F, L4 + 0.20F, 0.60F, false),
+				PartPose.offsetAndRotation(0.0F, -L3, 0.0F, 0.0F, 0.0F, -A4_REL * Mth.DEG_TO_RAD)
+		);
+		addEmptyLowerVine(l4, "l4_empty", -1.0F, -0.58F, -1.0F);
+		addWitherLowerAsymClaw(l4, "l4_wither");
+
+		PartDefinition l5 = l4.addOrReplaceChild("lower_s5",
+				CubeListBuilder.create()
+						.texOffs(32, 0).addBox(-0.34F, -2.0F, -0.28F, 0.68F, 2.15F, 0.56F)
+						.texOffs(32, 0).addBox(-0.24F, -1.85F, -0.36F, 0.48F, 2.0F, 0.72F)
+						.texOffs(32, 6).addBox(0.16F, -1.86F, -0.24F, 0.36F, 0.46F, 0.48F),
+				PartPose.offsetAndRotation(0.0F, -L4, 0.0F, 0.0F, 0.0F, -A5_REL * Mth.DEG_TO_RAD)
+		);
+		PartDefinition l5Empty = l5.addOrReplaceChild("l5_empty", CubeListBuilder.create(), PartPose.ZERO);
+		l5Empty.addOrReplaceChild("l5_bud",
+				CubeListBuilder.create().texOffs(96, 0).addBox(-0.38F, -2.90F, -0.38F, 0.76F, 1.05F, 0.76F),
+				PartPose.ZERO
+		);
+		l5Empty.addOrReplaceChild("l5_leaf",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.75F, -2.80F, -0.09F, 0.85F, 1.25F, 0.18F),
+				PartPose.rotation(0.0F, -0.35F, -0.42F)
+		);
+		PartDefinition l5Red = l5.addOrReplaceChild("l5_redthorn", CubeListBuilder.create(), PartPose.ZERO);
+		l5Red.addOrReplaceChild("l5_blade",
+				CubeListBuilder.create()
+						.texOffs(32, 32).addBox(-0.55F, -3.70F, -0.15F, 0.85F, 2.35F, 0.30F)
+						.texOffs(96, 0).addBox(-0.95F, -4.10F, -0.11F, 0.72F, 1.65F, 0.22F),
+				PartPose.rotation(0.0F, 0.0F, -0.22F)
+		);
+		PartDefinition l5Wither = l5.addOrReplaceChild("l5_wither", CubeListBuilder.create(), PartPose.ZERO);
+		l5Wither.addOrReplaceChild("l5_hook",
+				CubeListBuilder.create()
+						.texOffs(32, 0).addBox(-0.45F, -3.50F, -0.22F, 0.65F, 1.95F, 0.44F)
+						.texOffs(32, 32).addBox(-1.12F, -3.35F, -0.14F, 1.05F, 0.55F, 0.28F)
+						.texOffs(64, 32).addBox(-0.28F, -4.25F, -0.18F, 0.48F, 1.05F, 0.36F),
+				PartPose.rotation(0.0F, 0.0F, 0.24F)
+		);
+
+		// ==================== 4. 纤细锐利动态双段发光弓弦（0.28×0.28 精致光丝） ====================
 		root.addOrReplaceChild("upper_string",
-				CubeListBuilder.create()
-						.texOffs(20, 24).addBox(-0.22F, 0.0F, -0.22F, 0.44F, 1.0F, 0.44F),
+				CubeListBuilder.create().texOffs(0, 64).addBox(-0.14F, 0.0F, -0.14F, 0.28F, 1.0F, 0.28F),
 				PartPose.ZERO
 		);
 		root.addOrReplaceChild("lower_string",
-				CubeListBuilder.create()
-						.texOffs(20, 24).addBox(-0.22F, 0.0F, -0.22F, 0.44F, 1.0F, 0.44F),
+				CubeListBuilder.create().texOffs(0, 64).addBox(-0.14F, 0.0F, -0.14F, 0.28F, 1.0F, 0.28F),
 				PartPose.ZERO
 		);
 
-		// ==================== 5. 搭弦 3D 立体花光箭（箭尾在原点 (0,0,0) 贴紧搭弦点，箭身沿 -X 指向正前方） ====================
-		root.addOrReplaceChild("nocked_arrow",
+		// ==================== 5. 核心专属 3D 立体搭弦箭矢 ====================
+		PartDefinition arrowRoot = root.addOrReplaceChild("arrow_root", CubeListBuilder.create(), PartPose.ZERO);
+
+		// 默认/过渡箭
+		arrowRoot.addOrReplaceChild("arrow_default",
 				CubeListBuilder.create()
-						// 立体箭杆（长 13.4 体素）
-						.texOffs(36, 24).addBox(-13.4F, -0.35F, -0.35F, 13.4F, 0.7F, 0.7F)
-						// 箭尾十字 4 片立体花瓣尾羽
-						.texOffs(44, 24).addBox(-3.4F, -1.55F, -0.18F, 3.1F, 3.1F, 0.36F)
-						.texOffs(44, 24).addBox(-3.4F, -0.18F, -1.55F, 3.1F, 0.36F, 3.1F)
-						// 箭首双层立体棱形结晶箭镞
-						.texOffs(54, 24).addBox(-15.0F, -0.95F, -0.55F, 2.2F, 1.9F, 1.1F)
-						.texOffs(54, 24).addBox(-15.0F, -0.55F, -0.95F, 2.2F, 1.1F, 1.9F)
-						.texOffs(56, 26).addBox(-16.1F, -0.45F, -0.45F, 1.25F, 0.9F, 0.9F),
+						.texOffs(32, 64).addBox(-13.8F, -0.26F, -0.26F, 13.8F, 0.52F, 0.52F)
+						.texOffs(64, 64).addBox(-3.2F, -1.25F, -0.10F, 2.9F, 2.5F, 0.20F)
+						.texOffs(64, 64).addBox(-3.2F, -0.10F, -1.25F, 2.9F, 0.20F, 2.5F)
+						.texOffs(96, 64).addBox(-15.4F, -0.75F, -0.28F, 2.2F, 1.5F, 0.56F)
+						.texOffs(96, 64).addBox(-16.3F, -0.35F, -0.22F, 1.2F, 0.7F, 0.44F),
 				PartPose.ZERO
 		);
 
-		return LayerDefinition.create(mesh, 64, 64);
+		// 🌹 红棘心专属：猩红玫瑰倒钩血矛箭！
+		PartDefinition arrowRed = arrowRoot.addOrReplaceChild("arrow_redthorn",
+				CubeListBuilder.create()
+						.texOffs(32, 64).addBox(-14.2F, -0.28F, -0.28F, 14.2F, 0.56F, 0.56F)
+						// 四片优雅斜掠绯红玫瑰翎羽
+						.texOffs(64, 64).addBox(-3.8F, -1.45F, -0.10F, 3.5F, 2.9F, 0.20F)
+						.texOffs(64, 64).addBox(-3.8F, -0.10F, -1.45F, 3.5F, 0.20F, 2.9F)
+						// 鎏金箭颈箍
+						.texOffs(32, 0).addBox(-13.5F, -0.48F, -0.48F, 0.9F, 0.96F, 0.96F)
+						// 凌厉长棱血矛尖
+						.texOffs(96, 64).addBox(-16.2F, -0.82F, -0.24F, 2.9F, 1.64F, 0.48F)
+						.texOffs(96, 64).addBox(-17.4F, -0.36F, -0.18F, 1.5F, 0.72F, 0.36F),
+				PartPose.ZERO
+		);
+		// 双侧后掠血棘倒钩刃！
+		arrowRed.addOrReplaceChild("ar_barb_u",
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.22F, 0.0F, -0.12F, 0.44F, 1.85F, 0.24F),
+				PartPose.offsetAndRotation(-14.2F, 0.35F, 0.0F, 0.0F, 0.0F, -0.92F)
+		);
+		arrowRed.addOrReplaceChild("ar_barb_d",
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.22F, -1.85F, -0.12F, 0.44F, 1.85F, 0.24F),
+				PartPose.offsetAndRotation(-14.2F, -0.35F, 0.0F, 0.0F, 0.0F, 0.92F)
+		);
+
+		// 🥀 枯荣咒专属：黑曜骨节箭杆 + 破损暗紫棘羽 + 电光灵魂青鬼火长枪尖！
+		PartDefinition arrowWither = arrowRoot.addOrReplaceChild("arrow_wither",
+				CubeListBuilder.create()
+						.texOffs(32, 64).addBox(-14.4F, -0.26F, -0.26F, 14.4F, 0.52F, 0.52F)
+						// 惨白骨节环点缀箭杆
+						.texOffs(32, 32).addBox(-6.5F, -0.44F, -0.44F, 0.7F, 0.88F, 0.88F)
+						.texOffs(32, 32).addBox(-11.2F, -0.44F, -0.44F, 0.7F, 0.88F, 0.88F)
+						// 撕裂状暗紫羽翼
+						.texOffs(64, 64).addBox(-3.6F, -1.55F, -0.10F, 3.2F, 3.1F, 0.20F)
+						.texOffs(64, 64).addBox(-3.6F, -0.10F, -1.55F, 3.2F, 0.20F, 3.1F)
+						// 电光灵魂青超长菱形鬼火尖刃！
+						.texOffs(64, 32).addBox(-16.6F, -0.78F, -0.22F, 3.2F, 1.56F, 0.44F)
+						.texOffs(64, 32).addBox(-16.6F, -0.22F, -0.78F, 3.2F, 0.44F, 1.56F)
+						.texOffs(96, 64).addBox(-18.0F, -0.32F, -0.32F, 1.7F, 0.64F, 0.64F),
+				PartPose.ZERO
+		);
+		arrowWither.addOrReplaceChild("aw_spur",
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.18F, 0.0F, -0.18F, 0.36F, 1.6F, 0.36F),
+				PartPose.offsetAndRotation(-13.4F, 0.2F, 0.0F, 0.0F, 0.0F, -1.08F)
+		);
+
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	/**
+	 * 双层十字倒角流线木弓臂段（宽薄主木 + 窄厚倒角脊 + 端头精致金属箍环，彻底告别生硬方砖感！）
+	 */
+	private static CubeListBuilder beveledLimbCubes(float widthX, float lenY, float depthZ, boolean upward) {
+		float yStart = upward ? -0.12F : -(lenY - 0.12F);
+		float ringY = upward ? (lenY - 0.52F) : -(lenY - 0.16F);
+		return CubeListBuilder.create()
+				// 宽薄主木骨
+				.texOffs(0, 0).addBox(-widthX * 0.5F, yStart, -depthZ * 0.36F, widthX, lenY, depthZ * 0.72F)
+				// 窄厚倒角木脊（形成八角精致横截面）
+				.texOffs(0, 4).addBox(-widthX * 0.34F, yStart, -depthZ * 0.5F, widthX * 0.68F, lenY, depthZ)
+				// 段落衔接处纤细雕花金属卡箍
+				.texOffs(32, 0).addBox(-widthX * 0.56F, ringY, -depthZ * 0.54F, widthX * 1.12F, 0.38F, depthZ * 1.08F);
+	}
+
+	private static void addEmptyUpperVine(PartDefinition parent, String name, float y, float zLeaf, float zSign) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		// 0.30 极细斜绕藤条
+		g.addOrReplaceChild("vine",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.68F, -0.15F, -0.58F, 1.36F, 0.30F, 1.16F),
+				PartPose.offsetAndRotation(0.0F, y, 0.0F, 0.28F * zSign, 0.0F, 0.36F)
+		);
+		// 0.16 轻薄多角度舒展雕刻叶片
+		g.addOrReplaceChild("leaf",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.95F, -0.25F, -0.08F, 0.95F, 1.25F, 0.16F),
+				PartPose.offsetAndRotation(-0.48F, y + 0.25F, zLeaf * 0.55F, 0.28F * zSign, -0.45F * zSign, 0.55F)
+		);
+	}
+
+	private static void addEmptyLowerVine(PartDefinition parent, String name, float y, float zLeaf, float zSign) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		g.addOrReplaceChild("vine",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.68F, -0.15F, -0.58F, 1.36F, 0.30F, 1.16F),
+				PartPose.offsetAndRotation(0.0F, y, 0.0F, 0.28F * zSign, 0.0F, -0.36F)
+		);
+		g.addOrReplaceChild("leaf",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.95F, -1.0F, -0.08F, 0.95F, 1.25F, 0.16F),
+				PartPose.offsetAndRotation(-0.48F, y - 0.25F, zLeaf * 0.55F, -0.28F * zSign, -0.45F * zSign, -0.55F)
+		);
+	}
+
+	private static void addRedthornUpperSpike(PartDefinition parent, String name, float y, float len, float baseW) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		// 沿弓背外脊后掠斜刺的锋利双层血红玫瑰棘刃！
+		g.addOrReplaceChild("spike",
+				CubeListBuilder.create()
+						.texOffs(32, 32).addBox(-baseW * 0.5F, 0.0F, -0.16F, baseW, len * 0.65F, 0.32F)
+						.texOffs(96, 0).addBox(-baseW * 0.32F, len * 0.55F, -0.11F, baseW * 0.64F, len * 0.55F, 0.22F),
+				PartPose.offsetAndRotation(-0.55F, y, 0.0F, 0.0F, 0.0F, 0.68F)
+		);
+		// 纤细红棘藤环
+		g.addOrReplaceChild("band",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.65F, -0.14F, -0.56F, 1.30F, 0.28F, 1.12F),
+				PartPose.offsetAndRotation(0.0F, y - 0.35F, 0.0F, 0.22F, 0.0F, 0.28F)
+		);
+	}
+
+	private static void addRedthornLowerSpike(PartDefinition parent, String name, float y, float len, float baseW) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		g.addOrReplaceChild("spike",
+				CubeListBuilder.create()
+						.texOffs(32, 32).addBox(-baseW * 0.5F, -len * 0.65F, -0.16F, baseW, len * 0.65F, 0.32F)
+						.texOffs(96, 0).addBox(-baseW * 0.32F, -len * 1.10F, -0.11F, baseW * 0.64F, len * 0.55F, 0.22F),
+				PartPose.offsetAndRotation(-0.55F, y, 0.0F, 0.0F, 0.0F, -0.68F)
+		);
+		g.addOrReplaceChild("band",
+				CubeListBuilder.create().texOffs(64, 0).addBox(-0.65F, -0.14F, -0.56F, 1.30F, 0.28F, 1.12F),
+				PartPose.offsetAndRotation(0.0F, y + 0.35F, 0.0F, -0.22F, 0.0F, -0.28F)
+		);
+	}
+
+	// 枯荣咒专属不对称扭曲枯木枝与惨白骨棘
+	private static void addWitherUpperBranch1(PartDefinition parent, String name) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		g.addOrReplaceChild("branch",
+				CubeListBuilder.create()
+						.texOffs(0, 0).addBox(-0.24F, 0.0F, -0.24F, 0.48F, 2.3F, 0.48F)
+						.texOffs(32, 32).addBox(-0.18F, 2.0F, -0.18F, 0.36F, 1.4F, 0.36F),
+				PartPose.offsetAndRotation(-0.52F, 1.1F, 0.32F, 0.32F, 0.15F, 0.85F)
+		);
+	}
+
+	private static void addWitherUpperBranch2(PartDefinition parent, String name) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		// 斜扭伸出的长枯枝 + 分叉惨白骨刺
+		g.addOrReplaceChild("twig",
+				CubeListBuilder.create()
+						.texOffs(0, 0).addBox(-0.22F, 0.0F, -0.22F, 0.44F, 2.9F, 0.44F)
+						.texOffs(64, 0).addBox(-0.68F, 1.4F, -0.18F, 0.72F, 0.42F, 0.36F),
+				PartPose.offsetAndRotation(-0.48F, 0.9F, -0.25F, -0.28F, -0.20F, 0.95F)
+		);
+		g.addOrReplaceChild("bone_fang",
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.18F, 0.0F, -0.18F, 0.36F, 2.1F, 0.36F),
+				PartPose.offsetAndRotation(-0.55F, 2.1F, 0.28F, 0.25F, 0.0F, 0.55F)
+		);
+	}
+
+	private static void addWitherUpperBoneSpur(PartDefinition parent, String name) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		g.addOrReplaceChild("spur",
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.18F, 0.0F, -0.18F, 0.36F, 1.9F, 0.36F),
+				PartPose.offsetAndRotation(-0.42F, 1.2F, 0.0F, 0.0F, 0.0F, 0.78F)
+		);
+	}
+
+	private static void addWitherLowerBranch1(PartDefinition parent, String name) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		g.addOrReplaceChild("claw",
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.20F, -2.2F, -0.20F, 0.40F, 2.2F, 0.40F),
+				PartPose.offsetAndRotation(-0.50F, -1.4F, -0.28F, -0.35F, 0.15F, -0.92F)
+		);
+	}
+
+	private static void addWitherLowerBranch2(PartDefinition parent, String name) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		g.addOrReplaceChild("gnarl",
+				CubeListBuilder.create()
+						.texOffs(0, 0).addBox(-0.24F, -2.6F, -0.24F, 0.48F, 2.6F, 0.48F)
+						.texOffs(32, 32).addBox(-0.16F, -3.8F, -0.16F, 0.32F, 1.4F, 0.32F),
+				PartPose.offsetAndRotation(-0.46F, -1.1F, 0.32F, 0.30F, -0.18F, -0.78F)
+		);
+	}
+
+	private static void addWitherLowerAsymClaw(PartDefinition parent, String name) {
+		PartDefinition g = parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+		// 下弓腹专属残破向后骨钩（上弓臂没有，刻意塑造诡谲不对称！）
+		g.addOrReplaceChild("back_barb",
+				CubeListBuilder.create().texOffs(32, 32).addBox(-0.16F, -1.8F, -0.16F, 0.32F, 1.8F, 0.32F),
+				PartPose.offsetAndRotation(0.32F, -1.0F, 0.0F, 0.0F, 0.0F, 0.82F)
+		);
 	}
 
 	@Override
 	public void setupAnim(BowRenderState state) {
 		this.resetPose();
 
+		FlowerCoreType visualCore = state.depleted() ? null : state.socketedCore();
+		boolean isRedthorn = visualCore == FlowerCoreType.REDTHORN;
+		boolean isWither = visualCore == FlowerCoreType.WITHER_CURSE;
+		boolean useEmptyDecor = !isRedthorn && !isWither;
+
+		setGroupVisible(this.emptyDecorParts, useEmptyDecor);
+		setGroupVisible(this.redthornDecorParts, isRedthorn);
+		setGroupVisible(this.witherDecorParts, isWither);
+
 		float pull = state.drawing() ? Mth.clamp(state.pullProgress(), 0.0F, 1.0F) : 0.0F;
-		// 柔和的三次缓动，让拉弓中后段张力感极其舒服自然
 		float smoothPull = pull * pull * (3.0F - 2.0F * pull);
+		float fullVibe = state.isFullCharge() ? Mth.sin(state.animTimeSec() * 40.0F) * 0.006F : 0.0F;
 
-		// 满蓄时极轻微的蓄势微颤（不影响瞄准，只增添实感）
-		float fullVibe = state.isFullCharge() ? Mth.sin(state.animTimeSec() * 38.0F) * 0.008F : 0.0F;
-		float bendRad = -(smoothPull * MAX_BEND_DEG) * Mth.DEG_TO_RAD + fullVibe;
+		// 分布式 3 段渐进弹性弯曲（弧线无比优雅真实！）
+		float d1 = (smoothPull * BEND_S1) * Mth.DEG_TO_RAD + fullVibe;
+		float d2 = (smoothPull * BEND_S2) * Mth.DEG_TO_RAD;
+		float d3 = (smoothPull * BEND_S3) * Mth.DEG_TO_RAD;
 
-		// 1. 上下弓臂柔和向后弯折
-		this.upperLimb.zRot = bendRad;
-		this.lowerLimb.zRot = -bendRad;
+		this.upperS1.zRot = A1_BASE * Mth.DEG_TO_RAD + d1;
+		this.upperS2.zRot = A2_REL * Mth.DEG_TO_RAD + d2;
+		this.upperS3.zRot = A3_REL * Mth.DEG_TO_RAD + d3;
 
-		// 2. 正向运动学精确求取当前弯折状态下的上弦槽坐标 (tipX, tipY)
-		float a1 = BASE_SHOULDER_DEG * Mth.DEG_TO_RAD + bendRad;
-		float a2 = a1 + BASE_BELLY_DEG * Mth.DEG_TO_RAD;
-		float a3 = a2 + BASE_TIP_DEG * Mth.DEG_TO_RAD;
+		this.lowerS1.zRot = -this.upperS1.zRot;
+		this.lowerS2.zRot = -this.upperS2.zRot;
+		this.lowerS3.zRot = -this.upperS3.zRot;
 
-		float p1x = -SHOULDER_LEN * Mth.sin(a1);
-		float p1y = LIMB_ROOT_Y + SHOULDER_LEN * Mth.cos(a1);
+		float[] tip = computeUpperTipAnchor(state);
+		float tipX = tip[0];
+		float tipY = tip[1];
 
-		float p2x = p1x - BELLY_LEN * Mth.sin(a2);
-		float p2y = p1y + BELLY_LEN * Mth.cos(a2);
-
-		float tipX = p2x + TIP_ANCHOR_X * Mth.cos(a3) - TIP_ANCHOR_Y * Mth.sin(a3);
-		float tipY = p2y + TIP_ANCHOR_X * Mth.sin(a3) + TIP_ANCHOR_Y * Mth.cos(a3);
-
-		// 搭弦点随拉弓进度沿 +X 方向（朝向射手）平滑后拉
 		float nockX = tipX + smoothPull * MAX_STRING_PULL;
-
-		// 3. 精确计算并拉伸旋转上下两段发光弓弦，死死锁在弦槽与搭弦点之间！
 		positionStringSegment(this.upperString, nockX, 0.0F, tipX, tipY);
 		positionStringSegment(this.lowerString, nockX, 0.0F, tipX, -tipY);
 
-		// 4. 搭弦 3D 立体花光箭（仅拉弓时出现，贴紧搭弦点平滑后拉）
-		this.nockedArrow.visible = state.drawing() && pull > 0.02F;
-		if (this.nockedArrow.visible) {
-			this.nockedArrow.x = nockX;
-			this.nockedArrow.y = 0.0F;
-			this.nockedArrow.z = 0.0F;
+		// 核心专属 3D 立体箭矢
+		boolean showArrow = state.drawing() && pull > 0.02F;
+		this.arrowRoot.visible = showArrow;
+		if (showArrow) {
+			this.arrowRoot.x = nockX;
+			this.arrowRoot.y = 0.0F;
+			this.arrowRoot.z = 0.0F;
+			this.arrowDefault.visible = useEmptyDecor;
+			this.arrowRedthorn.visible = isRedthorn;
+			this.arrowWither.visible = isWither;
 		}
+	}
 
-		// 5. 中央核心神龛晶体占位体（无核心或耐久归零时隐藏；未枯萎时丝滑自转，拉弓加速；枯萎时停转下沉）
-		boolean showCore = state.socketedCore() != null && !state.depleted();
-		this.coreGem.visible = showCore;
-		if (showCore) {
-			if (state.withered()) {
-				this.coreGem.xRot = 0.35F;
-				this.coreGem.yRot = 0.35F;
-				this.coreGem.zRot = 0.45F;
-				this.coreGem.y = -0.35F;
-			} else {
-				float spinSpeed = state.drawing() ? (1.6F + pull * 3.2F) : 1.05F;
-				float angle = state.animTimeSec() * spinSpeed;
-				this.coreGem.xRot = angle;
-				this.coreGem.yRot = angle * 0.72F;
-				this.coreGem.zRot = Mth.HALF_PI * 0.5F + Mth.sin(state.animTimeSec() * 2.4F) * 0.12F;
-				// 蓄力时微微向前浮起呼吸
-				this.coreGem.x = -3.35F - smoothPull * 0.45F;
-				float scale = 1.0F + smoothPull * 0.22F;
-				this.coreGem.xScale = scale;
-				this.coreGem.yScale = scale;
-				this.coreGem.zScale = scale;
-			}
+	private static void setGroupVisible(ModelPart[] parts, boolean visible) {
+		for (ModelPart p : parts) {
+			p.visible = visible;
 		}
 	}
 
