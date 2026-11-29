@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "floral_shadow",
+	"version": "${version}",
+	"name": "花弓箭影 (Floral Shadow)",
+	"description": "以「落芳弓」与五大花神核心为中心的奇幻花艺远程武器模组，包含专属灵花与萃花台、缀花囊、凝露修复及花神祭坛仪式。",
+	"authors": [
+		"Floral Shadow Team"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/"
+	},
+	"license": "MIT",
+	"icon": "assets/floral_shadow/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.floralshadow.FloralShadowMod"
+		],
+		"client": [
+			"com.floralshadow.client.FloralShadowClient"
+		],
+		"fabric-datagen": [
+			"com.floralshadow.datagen.FloralShadowDataGenerator"
+		]
+	},
+	"mixins": [
+		"floral_shadow.mixins.json",
+		{
+			"config": "floral_shadow.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
