@@ -15,10 +15,10 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 萃花台容器菜单：
- * - 槽 0 (44, 23)：原版绑定花
- * - 槽 1 (44, 49)：对应花尘 (×4)
- * - 槽 2 (126, 36)：专属发光灵花输出
+ * 萃花台容器菜单（176×196 繁花花房布局）：
+ * - 槽 0 (34, 26)：原版绑定花
+ * - 槽 1 (34, 56)：对应花尘 (×4)
+ * - 槽 2 (132, 41)：专属发光灵花输出
  */
 public class FloralExtractorMenu extends AbstractContainerMenu {
 	private final Container container;
@@ -36,7 +36,7 @@ public class FloralExtractorMenu extends AbstractContainerMenu {
 		this.data = data;
 
 		// 槽 0：原版绑定花
-		this.addSlot(new Slot(container, FloralExtractorBlockEntity.SLOT_FLOWER, 44, 23) {
+		this.addSlot(new Slot(container, FloralExtractorBlockEntity.SLOT_FLOWER, 34, 26) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				for (FlowerCoreType t : FlowerCoreType.values()) {
@@ -47,7 +47,7 @@ public class FloralExtractorMenu extends AbstractContainerMenu {
 		});
 
 		// 槽 1：花尘
-		this.addSlot(new Slot(container, FloralExtractorBlockEntity.SLOT_DUST, 44, 49) {
+		this.addSlot(new Slot(container, FloralExtractorBlockEntity.SLOT_DUST, 34, 56) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.getItem() instanceof FlowerDustItem;
@@ -55,14 +55,14 @@ public class FloralExtractorMenu extends AbstractContainerMenu {
 		});
 
 		// 槽 2：灵花输出（禁止玩家手动放入）
-		this.addSlot(new Slot(container, FloralExtractorBlockEntity.SLOT_OUTPUT, 126, 36) {
+		this.addSlot(new Slot(container, FloralExtractorBlockEntity.SLOT_OUTPUT, 132, 41) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return false;
 			}
 		});
 
-		this.addStandardInventorySlots(playerInventory, 8, 84);
+		this.addStandardInventorySlots(playerInventory, 8, 114);
 		this.addDataSlots(data);
 	}
 

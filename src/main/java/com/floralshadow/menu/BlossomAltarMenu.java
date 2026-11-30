@@ -13,9 +13,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 花神祭坛容器菜单：
- * - 3 个无序仪式输入槽 (28, 30), (50, 18), (72, 30)
- * - 1 个仪式输出槽 (130, 30)
+ * 花神祭坛容器菜单（176×196 白玉花神庭布局）：
+ * - 3 个无序仪式输入槽 (18, 48), (42, 27), (66, 48)
+ * - 1 个仪式输出槽 (138, 38)
  */
 public class BlossomAltarMenu extends AbstractContainerMenu {
 	private final Container container;
@@ -32,20 +32,20 @@ public class BlossomAltarMenu extends AbstractContainerMenu {
 		this.container = container;
 		this.data = data;
 
-		// 3 个花瓣阵列输入槽（任意摆放顺序皆可识别）
-		this.addSlot(new Slot(container, 0, 26, 30));
-		this.addSlot(new Slot(container, 1, 50, 18));
-		this.addSlot(new Slot(container, 2, 74, 30));
+		// 3 个花冠阵列输入槽（任意摆放顺序皆可识别）
+		this.addSlot(new Slot(container, 0, 18, 48));
+		this.addSlot(new Slot(container, 1, 42, 27));
+		this.addSlot(new Slot(container, 2, 66, 48));
 
 		// 输出槽
-		this.addSlot(new Slot(container, BlossomAltarBlockEntity.SLOT_OUTPUT, 130, 30) {
+		this.addSlot(new Slot(container, BlossomAltarBlockEntity.SLOT_OUTPUT, 138, 38) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return false;
 			}
 		});
 
-		this.addStandardInventorySlots(playerInventory, 8, 84);
+		this.addStandardInventorySlots(playerInventory, 8, 114);
 		this.addDataSlots(data);
 	}
 
