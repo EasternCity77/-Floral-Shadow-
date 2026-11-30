@@ -48,8 +48,8 @@ public class BowCoreMenu extends AbstractContainerMenu {
 			this.coreContainer.setItem(0, existing);
 		}
 
-		// 中央唯一的核心插槽 (x=80, y=27，为下方核心状态文字留足留白避免重叠)
-		this.addSlot(new Slot(this.coreContainer, 0, 80, 27) {
+		// 中央唯一的核心插槽（嵌于横向落芳弓中央灵心花座：x=80, y=39）
+		this.addSlot(new Slot(this.coreContainer, 0, 80, 39) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.getItem() instanceof BlossomCoreItem;
@@ -72,14 +72,14 @@ public class BowCoreMenu extends AbstractContainerMenu {
 		for (int row = 0; row < 3; row++) {
 			for (int col = 0; col < 9; col++) {
 				int invSlot = col + row * 9 + 9;
-				this.addSlot(new Slot(playerInventory, invSlot, 8 + col * 18, 84 + row * 18));
+				this.addSlot(new Slot(playerInventory, invSlot, 8 + col * 18, 114 + row * 18));
 			}
 		}
 
 		// 玩家快捷栏 (0..8)，锁定当前手持落芳弓所在格
 		for (int col = 0; col < 9; col++) {
 			boolean locked = (col == this.lockedHotbarSlot);
-			this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142) {
+			this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 172) {
 				@Override
 				public boolean mayPickup(Player player) {
 					return !locked;
@@ -91,6 +91,14 @@ public class BowCoreMenu extends AbstractContainerMenu {
 				}
 			});
 		}
+	}
+
+	public int getLockedHotbarSlot() {
+		return this.lockedHotbarSlot;
+	}
+
+	public ItemStack getSocketedCoreStack() {
+		return this.coreContainer.getItem(0);
 	}
 
 	public ItemStack getBowStack() {

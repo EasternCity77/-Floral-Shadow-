@@ -43,10 +43,10 @@ public class BlossomPouchMenu extends AbstractContainerMenu {
 			}
 		}
 
-		// 3×3 花尘槽（与原版发射器 3×3 坐标一致：起始 x=62, y=17）
+		// 3×3 花尘槽（嵌于亚麻束口香囊中央：起始 x=62, y=28）
 		for (int row = 0; row < 3; row++) {
 			for (int col = 0; col < 3; col++) {
-				this.addSlot(new Slot(this.pouchContainer, col + row * 3, 62 + col * 18, 17 + row * 18) {
+				this.addSlot(new Slot(this.pouchContainer, col + row * 3, 62 + col * 18, 28 + row * 18) {
 					@Override
 					public boolean mayPlace(ItemStack stack) {
 						return stack.getItem() instanceof FlowerDustItem;
@@ -59,14 +59,22 @@ public class BlossomPouchMenu extends AbstractContainerMenu {
 		for (int row = 0; row < 3; row++) {
 			for (int col = 0; col < 9; col++) {
 				int invSlot = col + row * 9 + 9;
-				this.addSlot(createPlayerSlot(playerInventory, invSlot, 8 + col * 18, 84 + row * 18));
+				this.addSlot(createPlayerSlot(playerInventory, invSlot, 8 + col * 18, 114 + row * 18));
 			}
 		}
 
 		// 玩家快捷栏 (0..8)
 		for (int col = 0; col < 9; col++) {
-			this.addSlot(createPlayerSlot(playerInventory, col, 8 + col * 18, 142));
+			this.addSlot(createPlayerSlot(playerInventory, col, 8 + col * 18, 172));
 		}
+	}
+
+	public int getLockedSlotIndex() {
+		return this.lockedSlotIndex;
+	}
+
+	public SimpleContainer getPouchContainer() {
+		return this.pouchContainer;
 	}
 
 	private Slot createPlayerSlot(Inventory inv, int invSlot, int x, int y) {

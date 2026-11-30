@@ -13,6 +13,7 @@ import org.joml.Matrix3x2fStack;
  */
 final class FloralGuiArt {
 	static final Identifier WIDGETS_TEX = FloralShadowMod.id("textures/gui/container/floral_gui_widgets.png");
+	static final Identifier BOW_MOTIFS_TEX = FloralShadowMod.id("textures/gui/container/bow_core_motifs.png");
 
 	private FloralGuiArt() {}
 
@@ -21,16 +22,27 @@ final class FloralGuiArt {
 		return (a << 24) | (rgb & 0x00FFFFFF);
 	}
 
+	static int lerpRgb(int c1, int c2, float t) {
+		float tc = Mth.clamp(t, 0.0F, 1.0F);
+		int r1 = (c1 >> 16) & 0xFF, g1 = (c1 >> 8) & 0xFF, b1 = c1 & 0xFF;
+		int r2 = (c2 >> 16) & 0xFF, g2 = (c2 >> 8) & 0xFF, b2 = c2 & 0xFF;
+		int r = Math.round(Mth.lerp(tc, r1, r2));
+		int g = Math.round(Mth.lerp(tc, g1, g2));
+		int b = Math.round(Mth.lerp(tc, b1, b2));
+		return (r << 16) | (g << 8) | b;
+	}
+
 	static float cubicBezier(float t, float p0, float p1, float p2, float p3) {
 		float u = 1.0F - t;
 		return u * u * u * p0 + 3.0F * u * u * t * p1 + 3.0F * u * t * t * p2 + t * t * t * p3;
 	}
 
 	/**
-	 * 以中心点 (cx, cy) 为锚点，按指定角度与逻辑宽高绘制 256×256 图集中的任意高清元件。
+	 * 以中心点 (cx, cy) 为锚点，按指定角度与逻辑宽高绘制任意 256×256 图集中的高清元件。
 	 */
-	static void drawCenteredWidget(
+	static void drawCenteredAtlas(
 			GuiGraphicsExtractor graphics,
+			Identifier atlas,
 			float cx, float cy,
 			float rotRad,
 			float drawW, float drawH,
@@ -47,7 +59,7 @@ final class FloralGuiArt {
 		float sy = drawH / (float) vH;
 		pose.scale(sx, sy);
 		graphics.blit(
-				RenderPipelines.GUI_TEXTURED, WIDGETS_TEX,
+				RenderPipelines.GUI_TEXTURED, atlas,
 				-uW / 2, -vH / 2,
 				(float) u, (float) v,
 				uW, vH,
@@ -56,6 +68,30 @@ final class FloralGuiArt {
 				color
 		);
 		pose.popMatrix();
+	}
+
+	static void drawCenteredWidget(
+			GuiGraphicsExtractor graphics,
+			float cx, float cy,
+			float rotRad,
+			float drawW, float drawH,
+			int u, int v, int uW, int vH,
+			int color
+	) {
+		drawCenteredAtlas(graphics, WIDGETS_TEX, cx, cy, rotRad, drawW, drawH, u, v, uW, vH, color);
+	}
+
+	/**
+	 * 在受保护锁定槽位（主手落芳弓 / 当前打开的缀花囊）右下角绘制精致的小巧金藤锁徽。
+	 */
+	static void drawLockedSlotBadge(GuiGraphicsExtractor graphics, int slotLocalX, int slotLocalY) {
+		drawCenteredAtlas(
+				graphics, BOW_MOTIFS_TEX,
+				slotLocalX + 13.0F, slotLocalY + 13.0F,
+				0.0F, 9.0F, 9.0F,
+				128, 128, 32, 32,
+				0xF0FFFFFF
+		);
 	}
 
 	/**
