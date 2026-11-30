@@ -153,7 +153,7 @@ public class FloralShadowZhLangProvider extends FabricLanguageProvider {
 		builder.add("gui.floral_shadow.extractor.guide.title", "✿ 花艺小图鉴 · 灵花淬炼");
 		builder.add("gui.floral_shadow.extractor.guide.rule", "原版绑定花 ×1 + 对应花尘 ×4 → 发光专属灵花");
 		builder.add("gui.floral_shadow.extractor.guide.redthorn", "• 玫瑰丛 + 红棘花尘 → 赤棘玫瑰");
-		builder.add("gui.floral_shadow.extractor.guide.slumber", "• 虞美人 + 眠花花尘 → 紫梦眠花");
+		builder.add("gui.floral_shadow.extractor.guide.slumber", "• 绒球葱 + 眠花花尘 → 紫梦眠花");
 		builder.add("gui.floral_shadow.extractor.guide.orchid", "• 兰花 + 幽兰花尘 → 灵韵幽兰");
 		builder.add("gui.floral_shadow.extractor.guide.sun_ember", "• 向日葵 + 逐阳花尘 → 曜金阳葵");
 		builder.add("gui.floral_shadow.extractor.guide.wither_curse", "• 凋零玫瑰 + 枯荣花尘 → 噬魂枯玫");

@@ -3,7 +3,8 @@
   "category": "misc",
   "group": "floral_shadow_flower_dust",
   "ingredients": [
-    "minecraft:wither_rose"
+    "minecraft:wither_rose",
+    "minecraft:bone_meal"
   ],
   "result": {
     "id": "floral_shadow:wither_curse_flower_dust",

@@ -3,7 +3,8 @@
   "category": "misc",
   "group": "floral_shadow_flower_dust",
   "ingredients": [
-    "minecraft:rose_bush"
+    "minecraft:rose_bush",
+    "minecraft:bone_meal"
   ],
   "result": {
     "id": "floral_shadow:redthorn_flower_dust",

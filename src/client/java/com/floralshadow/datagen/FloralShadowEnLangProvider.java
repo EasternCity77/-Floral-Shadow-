@@ -140,7 +140,7 @@ public class FloralShadowEnLangProvider extends FabricLanguageProvider {
 		builder.add("gui.floral_shadow.extractor.guide.title", "✿ Floral Guide · Spirit Infusing");
 		builder.add("gui.floral_shadow.extractor.guide.rule", "Matching Flower ×1 + Flower Dust ×4 → Spirit Flower");
 		builder.add("gui.floral_shadow.extractor.guide.redthorn", "• Rose Bush + Redthorn Dust → Crimson Spirit Rose");
-		builder.add("gui.floral_shadow.extractor.guide.slumber", "• Poppy + Slumber Dust → Slumber Spirit Bloom");
+		builder.add("gui.floral_shadow.extractor.guide.slumber", "• Allium + Slumber Dust → Slumber Spirit Bloom");
 		builder.add("gui.floral_shadow.extractor.guide.orchid", "• Blue Orchid + Orchid Dust → Spirit Blue Orchid");
 		builder.add("gui.floral_shadow.extractor.guide.sun_ember", "• Sunflower + Sun Ember Dust → Solar Spirit Sunflower");
 		builder.add("gui.floral_shadow.extractor.guide.wither_curse", "• Wither Rose + Wither Curse Dust → Cursed Spirit Rose");

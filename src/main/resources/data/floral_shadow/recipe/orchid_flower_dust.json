@@ -3,7 +3,8 @@
   "category": "misc",
   "group": "floral_shadow_flower_dust",
   "ingredients": [
-    "minecraft:blue_orchid"
+    "minecraft:blue_orchid",
+    "minecraft:bone_meal"
   ],
   "result": {
     "id": "floral_shadow:orchid_flower_dust",

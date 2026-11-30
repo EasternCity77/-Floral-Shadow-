@@ -3,7 +3,8 @@
   "category": "misc",
   "group": "floral_shadow_flower_dust",
   "ingredients": [
-    "minecraft:sunflower"
+    "minecraft:sunflower",
+    "minecraft:bone_meal"
   ],
   "result": {
     "id": "floral_shadow:sun_ember_flower_dust",
