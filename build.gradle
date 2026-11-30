@@ -59,6 +59,25 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+base {
+	// 每个版本自动打包至独立的 build/libs/<版本号>/ 目录，便于归档留存历史版本
+	libsDirectory = layout.buildDirectory.dir("libs/${project.version}")
+}
+
+tasks.named("clean", Delete) {
+	// 仅清理编译中间产物与当前版本的输出目录，保护 build/libs/ 下已归档的历史版本不被误删
+	def currentVer = project.version.toString()
+	setDelete([
+			layout.buildDirectory.dir("classes"),
+			layout.buildDirectory.dir("generated"),
+			layout.buildDirectory.dir("processIncludeJars"),
+			layout.buildDirectory.dir("reports"),
+			layout.buildDirectory.dir("resources"),
+			layout.buildDirectory.dir("tmp"),
+			layout.buildDirectory.dir("libs/${currentVer}")
+	])
+}
+
 jar {
 	def projectName = project.name
 	inputs.property "projectName", projectName
