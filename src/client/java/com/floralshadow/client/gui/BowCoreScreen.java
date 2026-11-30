@@ -21,23 +21,27 @@ import java.util.List;
 
 /**
  * 落芳弓核心插槽「活体灵木弓匣 · 六境动态蜕变」2× 高精 GUI（176×196，按 G 打开）：
- * - 空槽时呈现静谧青绿藤蔓（沉睡青藤态），无花朵、仅飘轻柔嫩叶；
- * - 放入 5 种不同花神核心时，整个界面的主色调、藤蔓色、四角与弓梢绽放花朵、
- *   弓心专属动态图腾（红棘锋轮 / 眠花弯月涟漪 / 幽兰蝶翼 / 逐阳日冕 / 枯荣魂火符阵）
- *   以及氛围粒子会在 ~0.45 秒内丝滑蜕变并触发觉醒脉冲！
- * - 实时响应核心健康 / 枯萎(<20%) / 耗尽(0) 寿命状态，以及逐阳烬昼夜日照与红棘暴击计数。
+ * - 空槽时为「休眠缠绕青藤枝」，纯净绿藤无花朵；
+ * - 放入 5 种不同花神核心时，界面主色调、四角花朵、弓心图腾与「左右两侧专属装饰侧翼」
+ *   （红棘刺刃翼 / 眠花捕梦帘 / 幽兰水波飞羽 / 逐阳日冕金翼 / 枯荣枯枝魂链）
+ *   全部在 ~0.48 秒内以核心槽为中心向左右两侧动态生长展开！
  */
 public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 	private static final Identifier BASE_TEX = FloralShadowMod.id("textures/gui/container/bow_core.png");
 	private static final Identifier VINES_TEX = FloralShadowMod.id("textures/gui/container/bow_core_vines.png");
+	private static final Identifier WINGS_TEX = FloralShadowMod.id("textures/gui/container/bow_core_wings.png");
 	private static final int GUI_W = 176;
 	private static final int GUI_H = 196;
 	private static final int BOOKMARK_X = 148;
 	private static final int BOOKMARK_Y = 5;
+	private static final long WING_UNFURL_MS = 480L;
 
-	// 平滑主题渐变插值状态
+	// 平滑主题渐变与侧翼展开状态
 	private boolean initializedTheme = false;
 	private int lastThemeKey = Integer.MIN_VALUE;
+	private int curWingIdx = 0;
+	private int prevWingIdx = 0;
+	private long wingUnfurlStartMs = 0L;
 	private long lastFrameMs = 0L;
 	private long awakenBurstStartMs = 0L;
 	private int awakenBurstRgb = 0x7AE088;
@@ -72,7 +76,6 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, titleInk, false);
 		graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xFF4C564E, false);
 
-		// 在受保护的快捷栏落芳弓槽位右下角绘制小巧金藤锁徽
 		int locked = this.menu.getLockedHotbarSlot();
 		if (locked >= 0 && locked < 9) {
 			FloralGuiArt.drawLockedSlotBadge(graphics, 8 + locked * 18, 172);
@@ -89,7 +92,6 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 		this.lastFrameMs = nowMs;
 		float timeSec = (nowMs % 3_600_000L) / 1000.0F;
 
-		// 解析当前镶嵌的核心状态与目标主题配色
 		ItemStack coreStack = this.menu.getSocketedCoreStack();
 		FlowerCoreType coreType = (coreStack.getItem() instanceof BlossomCoreItem ci) ? ci.getCoreType() : null;
 		boolean depleted = coreType != null && BlossomCoreItem.isDepleted(coreStack);
@@ -98,6 +100,7 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 
 		ThemePalette target = resolveTheme(coreType, withered, depleted, sunInDaylight);
 		int themeKey = coreType == null ? -1 : (depleted ? 20 : (withered ? 10 + coreType.id() : coreType.id()));
+		int targetWingIdx = coreType == null ? 0 : (coreType.id() + 1);
 
 		if (!this.initializedTheme) {
 			this.curVineRgb = target.vineRgb;
@@ -106,9 +109,16 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 			this.curChamberAlpha = target.chamberAlpha;
 			this.curGlowRgb = target.glowRgb;
 			this.curBloomFactor = (coreType != null && !depleted) ? 1.0F : 0.0F;
+			this.curWingIdx = targetWingIdx;
+			this.prevWingIdx = targetWingIdx;
 			this.lastThemeKey = themeKey;
 			this.initializedTheme = true;
 		} else {
+			if (targetWingIdx != this.curWingIdx) {
+				this.prevWingIdx = this.curWingIdx;
+				this.curWingIdx = targetWingIdx;
+				this.wingUnfurlStartMs = nowMs;
+			}
 			if (themeKey != this.lastThemeKey) {
 				if (coreType != null && !depleted) {
 					this.awakenBurstStartMs = nowMs;
@@ -125,7 +135,7 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 			this.curBloomFactor = Mth.lerp(smooth, this.curBloomFactor, (coreType != null && !depleted) ? 1.0F : 0.0F);
 		}
 
-		// 1. 绘制中性活体灵木底匣（含横向落芳弓雕刻剪影与中央弓心插槽）
+		// 1. 绘制干净中性活体灵木底匣（已移除旧的固定圆弧）
 		graphics.blit(
 				RenderPipelines.GUI_TEXTURED, BASE_TEX,
 				x - 12, y - 10,
@@ -136,12 +146,12 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 				0xFFFFFFFF
 		);
 
-		// 2. 在上方弓匣密室内部铺上一层丝滑渐变的花神主题氛围光晕（不遮挡下方清晰缎带与背包！）
+		// 2. 上方弓匣密室主题氛围光晕
 		int topWash = FloralGuiArt.argb(this.curChamberAlpha, this.curChamberTopRgb);
 		int botWash = FloralGuiArt.argb(this.curChamberAlpha * 0.72F, this.curChamberBotRgb);
 		graphics.fillGradient(x + 11, y + 24, x + 165, y + 76, topWash, botWash);
 
-		// 3. 叠绘动态着色「活体藤蔓与弓臂灵脉层」——空槽为清新翠绿藤蔓，放核自动蜕变为对应主题色！
+		// 3. 外框动态着色「活体藤蔓边框层」
 		graphics.blit(
 				RenderPipelines.GUI_TEXTURED, VINES_TEX,
 				x - 12, y - 10,
@@ -152,32 +162,21 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 				0xFF000000 | this.curVineRgb
 		);
 
-		// 4. 上方弓匣密室内的专属 60fps 氛围粒子（精准裁剪在弓匣内）
+		// 4. 上方密室内专属 60fps 氛围粒子（位于侧翼后方，层次更通透）
 		drawThemeParticles(graphics, x, y, timeSec, coreType, withered, depleted, sunInDaylight);
 
-		// 5. 放核激活时：双侧弓臂流淌脉冲花神能量光珠！
+		// 5. 核心特色：6 形态专属 2× 高精装饰侧翼 + 切换时「从中心向左右两侧生长展开」动效！
+		drawDynamicWings(graphics, x, y, nowMs, timeSec, coreType, withered, depleted, sunInDaylight);
+
+		// 6. 沿当前核心专属侧翼轮廓游走的动态灵能流光与微动特效！
 		float cx = x + 88.0F;
 		float cy = y + 47.0F;
 		if (coreType != null && !depleted) {
-			float speed = withered ? 0.35F : 0.65F;
-			float intensity = withered ? 0.45F : 0.90F;
-			// 从中央弓心流向左弓梢
-			FloralGuiArt.drawConduitFlow(
-					graphics,
-					x + 75.0F, y + 46.0F, x + 56.0F, y + 30.0F, x + 36.0F, y + 32.0F, x + 23.0F, y + 49.0F,
-					timeSec, speed, 3, this.curGlowRgb, intensity
-			);
-			// 从中央弓心流向右弓梢
-			FloralGuiArt.drawConduitFlow(
-					graphics,
-					x + 101.0F, y + 46.0F, x + 120.0F, y + 30.0F, x + 140.0F, y + 32.0F, x + 153.0F, y + 49.0F,
-					timeSec + 0.30F, speed, 3, this.curGlowRgb, intensity
-			);
+			drawWingEnergyStreams(graphics, x, y, timeSec, coreType, withered, sunInDaylight);
 		}
 
-		// 6. 中央弓心专属动态图腾（每种花神核心的旋转/呼吸图形完全不同！）
+		// 7. 中央弓心专属动态图腾（位于侧翼中央、核心槽外环）
 		if (coreType == null) {
-			// 空槽：轻柔呼吸的青藤空心环
 			float breath = 0.62F + 0.24F * Mth.sin(timeSec * 2.2F);
 			FloralGuiArt.drawCenteredAtlas(
 					graphics, FloralGuiArt.BOW_MOTIFS_TEX,
@@ -189,12 +188,12 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 			drawCoreHeartTotem(graphics, cx, cy, timeSec, coreType, withered, sunInDaylight);
 		}
 
-		// 放入/切换核心瞬间的花神觉醒涟漪脉冲！
+		// 放入/切换核心瞬间的觉醒涟漪脉冲
 		long burstElapsed = nowMs - this.awakenBurstStartMs;
 		if (this.awakenBurstStartMs > 0L && burstElapsed >= 0L && burstElapsed < 650L) {
 			float bt = burstElapsed / 650.0F;
 			float fade = 1.0F - bt;
-			float ringSz = 24.0F + bt * 48.0F;
+			float ringSz = 24.0F + bt * 50.0F;
 			FloralGuiArt.drawCenteredWidget(
 					graphics, cx, cy, bt * 1.8F, ringSz, ringSz,
 					128, 0, 128, 128,
@@ -202,41 +201,34 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 			);
 		}
 
-		// 7. 放核激活时，四角藤蔓与双侧弓梢盛开对应花神的专属花朵！（空槽时绝不长花，保持纯净青藤！）
+		// 8. 放核激活时，四角外框与隔断中央盛开对应花神的专属花朵（空槽时纯净青藤无花）
 		if (coreType != null && this.curBloomFactor > 0.04F) {
 			int flowerU = coreType.id() * 48;
 			float sc = this.curBloomFactor * (withered ? 0.82F : 1.0F);
 			int tint = withered ? FloralGuiArt.argb(0.75F, 0xD2C49A) : FloralGuiArt.argb(this.curBloomFactor, 0xFFFFFF);
 			float gentleSway = Mth.sin(timeSec * 1.8F) * 0.06F;
 
-			// 四角破框盛放主题大花
 			FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, x + 5.0F, y + 5.0F, gentleSway, 20.0F * sc, 20.0F * sc, flowerU, 0, 48, 48, tint);
 			FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, x + 171.0F, y + 6.0F, -gentleSway, 19.0F * sc, 19.0F * sc, flowerU, 0, 48, 48, tint);
 			FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, x + 5.0F, y + 191.0F, -gentleSway, 16.0F * sc, 16.0F * sc, flowerU, 0, 48, 48, tint);
 			FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, x + 171.0F, y + 191.0F, gentleSway, 16.0F * sc, 16.0F * sc, flowerU, 0, 48, 48, tint);
-			// 左右弓梢轻绽一对小花
-			FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, x + 22.0F, y + 51.0F, timeSec * 0.4F, 12.0F * sc, 12.0F * sc, flowerU, 0, 48, 48, tint);
-			FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, x + 154.0F, y + 51.0F, -timeSec * 0.4F, 12.0F * sc, 12.0F * sc, flowerU, 0, 48, 48, tint);
-			// 隔断栏正中绽放一朵小巧主题花徽
 			FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, x + 88.0F, y + 99.0F, 0.0F, 12.0F * sc, 12.0F * sc, flowerU, 0, 48, 48, tint);
 		}
 
-		// 逐阳烬专属：在弓匣左上内角展示实时日照/暗夜徽章（太阳 / 弯月）
-		if (coreType == FlowerCoreType.SUN_EMBER && !depleted) {
-			int crestU = sunInDaylight ? 64 : 96;
-			float pulse = 1.0F + 0.06F * Mth.sin(timeSec * 3.0F);
-			FloralGuiArt.drawCenteredAtlas(
-					graphics, FloralGuiArt.BOW_MOTIFS_TEX,
-					x + 24.0F, y + 32.0F,
-					sunInDaylight ? timeSec * 0.35F : Mth.sin(timeSec * 1.5F) * 0.08F,
-					13.0F * pulse, 13.0F * pulse,
-					crestU, 128, 32, 32,
-					0xF0FFFFFF
-			);
-		}
-
-		// 8. 叶脉水晶耐久条 (x+47..129, y+70..73)
+		// 9. 叶脉水晶耐久条 (x+47..129, y+70..73) + 逐阳烬实时日照/暗夜徽章（巧妙置于耐久条左侧，不与侧翼冲突！）
 		if (coreType != null) {
+			if (coreType == FlowerCoreType.SUN_EMBER && !depleted) {
+				int crestU = sunInDaylight ? 64 : 96;
+				float pulse = 1.0F + 0.06F * Mth.sin(timeSec * 3.0F);
+				FloralGuiArt.drawCenteredAtlas(
+						graphics, FloralGuiArt.BOW_MOTIFS_TEX,
+						x + 37.5F, y + 71.5F,
+						sunInDaylight ? timeSec * 0.35F : Mth.sin(timeSec * 1.5F) * 0.08F,
+						10.5F * pulse, 10.5F * pulse,
+						crestU, 128, 32, 32,
+						0xF2FFFFFF
+				);
+			}
 			int rem = BlossomCoreItem.getRemainingDurability(coreStack);
 			int max = Math.max(1, coreStack.getMaxDamage());
 			float ratio = Mth.clamp((float) rem / max, 0.0F, 1.0F);
@@ -249,10 +241,10 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 			}
 		}
 
-		// 9. 右上角悬停「核心插槽指南」嫩叶书签
+		// 10. 右上角悬停「核心插槽指南」嫩叶书签
 		FloralGuiArt.drawGuideBookmark(graphics, x + BOOKMARK_X, y + BOOKMARK_Y, isGuideHovered(mouseX, mouseY), timeSec);
 
-		// 10. 底部清晰状态缎带文字
+		// 11. 底部清晰状态缎带文字
 		Component status;
 		int textColor;
 		if (coreType == null) {
@@ -287,6 +279,122 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 		graphics.text(this.font, status, x + (this.imageWidth - tw) / 2, y + 82, textColor, false);
 	}
 
+	/**
+	 * 绘制 6 形态差异化装饰侧翼，并在切换核心时执行「从中央核心槽向左右两侧生长展开」的丝滑扫光动画！
+	 */
+	private void drawDynamicWings(
+			GuiGraphicsExtractor graphics, int x, int y, long nowMs, float timeSec,
+			FlowerCoreType coreType, boolean withered, boolean depleted, boolean sunInDaylight
+	) {
+		int wingX = x + 8;
+		int wingY = y + 20;
+		float breatheY = depleted ? 0.0F : Mth.sin(timeSec * 1.9F) * 0.55F;
+
+		int curTint;
+		if (depleted) {
+			curTint = 0xD0868078;
+		} else if (withered) {
+			curTint = 0xE6D8C290;
+		} else if (coreType == FlowerCoreType.SUN_EMBER && !sunInDaylight) {
+			curTint = 0xF0D0A878;
+		} else {
+			curTint = 0xFFFFFFFF;
+		}
+
+		long elapsed = nowMs - this.wingUnfurlStartMs;
+		boolean unfurling = this.wingUnfurlStartMs > 0L && elapsed >= 0L && elapsed < WING_UNFURL_MS && this.prevWingIdx != this.curWingIdx;
+
+		if (unfurling) {
+			float rawT = elapsed / (float) WING_UNFURL_MS;
+			float ease = 1.0F - (1.0F - rawT) * (1.0F - rawT) * (1.0F - rawT); // easeOutCubic
+
+			// 1) 旧侧翼柔和淡出
+			float oldAlpha = (1.0F - ease) * 0.85F;
+			if (oldAlpha > 0.02F) {
+				blitWingStrip(graphics, wingX, wingY, breatheY, this.prevWingIdx, FloralGuiArt.argb(oldAlpha, 0xFFFFFF));
+			}
+
+			// 2) 新侧翼从中央 x+88 向左右两侧逐步展开绘制！
+			int centerScreenX = x + 88;
+			int halfSpan = Math.max(2, Math.round(ease * 80.0F));
+			graphics.enableScissor(centerScreenX - halfSpan, y + 18, centerScreenX + halfSpan, y + 78);
+			blitWingStrip(graphics, wingX, wingY, breatheY, this.curWingIdx, curTint);
+			graphics.disableScissor();
+
+			// 3) 展开前沿伴随一对主题色流光星尘向左右扫过！
+			float sweepAlpha = Mth.sin(rawT * (float) Math.PI) * 0.92F;
+			float sparkSz = 11.0F + 4.0F * (1.0F - rawT);
+			FloralGuiArt.drawCenteredWidget(graphics, centerScreenX - halfSpan, y + 47.0F, rawT * 4.0F, sparkSz, sparkSz, 64, 64, 64, 64, FloralGuiArt.argb(sweepAlpha, this.curGlowRgb));
+			FloralGuiArt.drawCenteredWidget(graphics, centerScreenX + halfSpan, y + 47.0F, -rawT * 4.0F, sparkSz, sparkSz, 64, 64, 64, 64, FloralGuiArt.argb(sweepAlpha, this.curGlowRgb));
+		} else {
+			blitWingStrip(graphics, wingX, wingY, breatheY, this.curWingIdx, curTint);
+		}
+	}
+
+	private static void blitWingStrip(GuiGraphicsExtractor graphics, int drawX, int drawY, float offsetY, int stripIdx, int tintColor) {
+		var pose = graphics.pose();
+		pose.pushMatrix();
+		pose.translate(0.0F, offsetY);
+		graphics.blit(
+				RenderPipelines.GUI_TEXTURED, WINGS_TEX,
+				drawX, drawY,
+				0.0F, (float) (stripIdx * 112),
+				160, 56,
+				320, 112,
+				512, 1024,
+				tintColor
+		);
+		pose.popMatrix();
+	}
+
+	/**
+	 * 每种核心专属的侧翼流光与微动点缀（精准贴合 5 套截然不同的侧翼线条轨迹！）。
+	 */
+	private void drawWingEnergyStreams(
+			GuiGraphicsExtractor graphics, int x, int y, float timeSec,
+			FlowerCoreType type, boolean withered, boolean sunInDaylight
+	) {
+		float speed = withered ? 0.35F : 0.68F;
+		float intensity = withered ? 0.42F : 0.88F;
+		switch (type) {
+			case REDTHORN -> {
+				// 沿上扬双刃蔷薇刺翼向外疾驰的猩红火星流光
+				FloralGuiArt.drawConduitFlow(graphics, x + 76, y + 45, x + 60, y + 42, x + 38, y + 38, x + 16, y + 30, timeSec, speed * 1.15F, 3, 0xFF486C, intensity);
+				FloralGuiArt.drawConduitFlow(graphics, x + 100, y + 45, x + 116, y + 42, x + 138, y + 38, x + 160, y + 30, timeSec + 0.3F, speed * 1.15F, 3, 0xFF486C, intensity);
+			}
+			case SLUMBER -> {
+				// 沿垂柳捕梦帘舒缓游走的银紫梦光 + 垂坠流苏尖端轻柔摇曳的星月微闪！
+				FloralGuiArt.drawConduitFlow(graphics, x + 76, y + 43, x + 62, y + 28, x + 36, y + 29, x + 16, y + 47, timeSec, speed * 0.65F, 2, 0xE6BAFF, intensity * 0.85F);
+				FloralGuiArt.drawConduitFlow(graphics, x + 100, y + 43, x + 114, y + 28, x + 140, y + 29, x + 160, y + 47, timeSec + 0.4F, speed * 0.65F, 2, 0xE6BAFF, intensity * 0.85F);
+				// 两侧星月流苏微风轻摆闪烁星光
+				float sway = Mth.sin(timeSec * 2.1F) * 1.4F;
+				float twinkle = 0.55F + 0.40F * Mth.sin(timeSec * 3.8F);
+				FloralGuiArt.drawCenteredWidget(graphics, x + 41.0F + sway, y + 64.0F, timeSec * 0.8F, 6.2F, 6.2F, 64, 64, 64, 64, FloralGuiArt.argb(twinkle * intensity, 0xFFF2C8));
+				FloralGuiArt.drawCenteredWidget(graphics, x + 135.0F - sway, y + 64.0F, -timeSec * 0.8F, 6.2F, 6.2F, 64, 64, 64, 64, FloralGuiArt.argb(twinkle * intensity, 0xFFF2C8));
+			}
+			case ORCHID -> {
+				// 沿 S 形流水丝带轻盈滑行的冰蓝晨露光珠
+				FloralGuiArt.drawConduitFlow(graphics, x + 76, y + 43, x + 58, y + 27, x + 42, y + 61, x + 16, y + 38, timeSec, speed * 0.85F, 3, 0x8EF2FF, intensity);
+				FloralGuiArt.drawConduitFlow(graphics, x + 100, y + 43, x + 118, y + 27, x + 134, y + 61, x + 160, y + 38, timeSec + 0.35F, speed * 0.85F, 3, 0x8EF2FF, intensity);
+			}
+			case SUN_EMBER -> {
+				// 沿炽阳金翼羽翎向外辐射的烈日星辉（白天耀眼、夜晚柔和琥珀）
+				int sunCol = sunInDaylight ? 0xFFF082 : 0xE69A4A;
+				float sInt = sunInDaylight ? intensity : intensity * 0.55F;
+				FloralGuiArt.drawConduitFlow(graphics, x + 76, y + 46, x + 56, y + 43, x + 36, y + 44, x + 16, y + 47, timeSec, speed * (sunInDaylight ? 1.0F : 0.55F), 3, sunCol, sInt);
+				FloralGuiArt.drawConduitFlow(graphics, x + 100, y + 46, x + 120, y + 43, x + 140, y + 44, x + 160, y + 47, timeSec + 0.25F, speed * (sunInDaylight ? 1.0F : 0.55F), 3, sunCol, sInt);
+			}
+			case WITHER_CURSE -> {
+				// 沿幽暗枯枝与魂链蜿蜒游走的青蓝魂火 + 魂晶上方跃动火苗
+				FloralGuiArt.drawConduitFlow(graphics, x + 75, y + 49, x + 64, y + 61, x + 46, y + 61, x + 22, y + 51, timeSec, speed * 0.78F, 3, 0x52F6FF, intensity);
+				FloralGuiArt.drawConduitFlow(graphics, x + 101, y + 49, x + 112, y + 61, x + 130, y + 61, x + 154, y + 51, timeSec + 0.38F, speed * 0.78F, 3, 0x52F6FF, intensity);
+				float flicker = 0.65F + 0.32F * Mth.sin(timeSec * 6.2F);
+				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, x + 59.0F, y + 59.0F - Mth.sin(timeSec * 4.5F) * 1.2F, 0.0F, 6.2F, 8.2F, 160, 128, 32, 32, FloralGuiArt.argb(flicker * intensity, 0x62F8FF));
+				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, x + 117.0F, y + 59.0F - Mth.cos(timeSec * 4.5F) * 1.2F, 0.0F, 6.2F, 8.2F, 160, 128, 32, 32, FloralGuiArt.argb(flicker * intensity, 0x62F8FF));
+			}
+		}
+	}
+
 	private void drawCoreHeartTotem(
 			GuiGraphicsExtractor graphics, float cx, float cy, float timeSec,
 			FlowerCoreType type, boolean withered, boolean sunInDaylight
@@ -297,31 +405,26 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 
 		switch (type) {
 			case REDTHORN -> {
-				// 双层逆旋锋芒红棘棘轮
 				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, cx, cy, timeSec * 0.75F * speedScale, 42.0F, 42.0F, 0, 64, 64, 64, col);
 				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, cx, cy, -timeSec * 0.45F * speedScale, 32.0F, 32.0F, 0, 64, 64, 64, FloralGuiArt.argb(alpha * 0.65F, 0xFFD478));
 			}
 			case SLUMBER -> {
-				// 催眠弯月与双层涟漪呼吸环
 				float ripple = 1.0F + 0.08F * Mth.sin(timeSec * 2.0F);
 				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, cx, cy, timeSec * 0.32F * speedScale, 42.0F * ripple, 42.0F * ripple, 64, 64, 64, 64, col);
 				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, cx, cy, -timeSec * 0.22F * speedScale, 33.0F, 33.0F, 64, 64, 64, 64, FloralGuiArt.argb(alpha * 0.55F, 0xF4DAFF));
 			}
 			case ORCHID -> {
-				// 轻盈扇动的双翼蝶兰水波翼冠
 				float flap = 0.90F + 0.14F * Mth.sin(timeSec * 2.8F * speedScale);
 				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, cx, cy, Mth.sin(timeSec * 1.4F) * 0.06F, 48.0F * flap, 38.0F, 128, 64, 64, 64, col);
 				FloralGuiArt.drawCenteredWidget(graphics, cx, cy, timeSec * 0.35F * speedScale, 36.0F, 36.0F, 128, 0, 128, 128, FloralGuiArt.argb(alpha * 0.42F, 0xB8F8FF));
 			}
 			case SUN_EMBER -> {
-				// 16 芒璀璨烈日日冕圣轮（白天炽烈快旋，夜晚温润余烬慢旋）
 				float dayMult = sunInDaylight ? 1.0F : 0.42F;
 				float sz = sunInDaylight ? (44.0F + 2.5F * Mth.sin(timeSec * 3.5F)) : 37.0F;
 				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, cx, cy, timeSec * 0.65F * speedScale * dayMult, sz, sz, 192, 64, 64, 64, col);
 				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, cx, cy, -timeSec * 0.38F * speedScale * dayMult, sz * 0.78F, sz * 0.78F, 192, 64, 64, 64, FloralGuiArt.argb(alpha * 0.58F, 0xFFF8B8));
 			}
 			case WITHER_CURSE -> {
-				// 8 芒幽青魂火符文星阵 + 暗紫内轮
 				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, cx, cy, timeSec * 0.42F * speedScale, 42.0F, 42.0F, 0, 128, 64, 64, FloralGuiArt.argb(alpha, 0x52F6FF));
 				FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, cx, cy, -timeSec * 0.28F * speedScale, 35.0F, 35.0F, 0, 128, 64, 64, FloralGuiArt.argb(alpha * 0.75F, 0x9C68FF));
 			}
@@ -335,7 +438,6 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 		graphics.enableScissor(x + 11, y + 24, x + 165, y + 76);
 
 		if (type == null || depleted) {
-			// 空槽 / 耗尽：仅飘过安静的青绿嫩叶（耗尽时为黯淡枯叶）
 			int leafRgb = depleted ? 0x8E8272 : 0x6AC86E;
 			for (int i = 0; i < 6; i++) {
 				float period = 7.5F + (i % 3) * 1.8F;
@@ -349,7 +451,6 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 			return;
 		}
 
-		// 5 种花神核心各具特色的动态粒子氛围！
 		for (int i = 0; i < 9; i++) {
 			float period = (type == FlowerCoreType.SLUMBER ? 6.8F : 4.8F) + (i % 4) * 1.25F;
 			float phase = ((timeSec + i * 1.37F) % period) / period;
@@ -362,14 +463,12 @@ public class BowCoreScreen extends AbstractContainerScreen<BowCoreMenu> {
 			boolean rises = (type == FlowerCoreType.ORCHID || type == FlowerCoreType.SUN_EMBER || type == FlowerCoreType.WITHER_CURSE);
 			float py = rises ? (y + 74.0F - phase * 52.0F) : (y + 22.0F + phase * 52.0F);
 			float rot = timeSec * (i % 2 == 0 ? 0.85F : -0.75F) + i;
-			float alpha = fade * (withered ? 0.28F : 0.56F);
+			float alpha = fade * (withered ? 0.28F : 0.52F);
 
 			if (i % 2 == 0) {
-				// 专属主题花瓣
 				int pCol = withered ? 0xBCA876 : this.curGlowRgb;
 				FloralGuiArt.drawCenteredWidget(graphics, px, py, rot, 6.2F, 6.8F, 0, 0, 64, 64, FloralGuiArt.argb(alpha, pCol));
 			} else {
-				// 专属主题特效微粒（火星 / 催眠泡影 / 晨露水珠 / 金阳火羽 / 幽青魂火）
 				switch (type) {
 					case REDTHORN -> FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, px, py, 0.0F, 6.0F, 7.5F, 160, 128, 32, 32, FloralGuiArt.argb(alpha, 0xFF6A48));
 					case SLUMBER -> FloralGuiArt.drawCenteredAtlas(graphics, FloralGuiArt.BOW_MOTIFS_TEX, px, py, 0.0F, 6.5F, 6.5F, 192, 128, 32, 32, FloralGuiArt.argb(alpha * 0.9F, 0xE8B8FF));
