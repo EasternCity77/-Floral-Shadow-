@@ -5,7 +5,10 @@ plugins {
 
 repositories {
 	// Fabric Loom 已自动内置 Mojang、Fabric Maven 与 Maven Central 仓库
-	// 后续如需引入 Mod Menu / Cloth Config 等第三方前置库，在此添加仓库地址
+	maven {
+		name = "BlameJared Maven"
+		url = "https://maven.blamejared.com/"
+	}
 }
 
 loom {
@@ -29,6 +32,10 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// 可选 JEI 客户端兼容（仅编译期引入 API，运行时未安装 JEI 零报错）
+	clientCompileOnly "mezz.jei:jei-26.3-common-api:${project.jei_version}"
+	clientCompileOnly "mezz.jei:jei-26.3-fabric-api:${project.jei_version}"
 }
 
 processResources {

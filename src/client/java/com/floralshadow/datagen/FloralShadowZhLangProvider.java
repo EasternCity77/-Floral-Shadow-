@@ -173,5 +173,21 @@ public class FloralShadowZhLangProvider extends FabricLanguageProvider {
 		builder.add("message.floral_shadow.core_just_depleted", "花神核心耐久已耗尽！请按 G 取出并使用对应凝露修复");
 		builder.add("message.floral_shadow.redthorn_crit_up", "红棘心杀意凝结：暴击率提升至 %1$s%%（累计击杀 %2$s）");
 		builder.add("message.floral_shadow.altar_incomplete", "花神祭坛结构不完整：周围 8 格还缺少 %1$s 盆种有花的花盆！");
+
+		// JEI 配方分类与信息说明
+		builder.add("jei.floral_shadow.category.floral_extractor", "萃花台淬炼");
+		builder.add("jei.floral_shadow.category.blossom_altar", "花神石台仪式");
+		builder.add("jei.floral_shadow.extractor.time", "耗时 %1$s 秒");
+		builder.add("jei.floral_shadow.extractor.tooltip", "将 1 朵原版绑定花与 4 份对应花尘放入萃花台，耗时 4 秒淬炼出专属灵花。");
+		builder.add("jei.floral_shadow.altar.requirement_pots", "周围 8 盆花 · 3.0 秒");
+		builder.add("jei.floral_shadow.altar.requirement_biome", "繁花森林/向日葵平原 · 8 盆花");
+		builder.add("jei.floral_shadow.altar.tooltip.structure", "仪式结构：石台四周 3×3 环绕摆放 8 个插有任意花朵的花盆。");
+		builder.add("jei.floral_shadow.altar.tooltip.shapeless", "3 个输入槽不限摆放顺序，满足材料与结构后自动共鸣 3 秒完成。");
+		builder.add("jei.floral_shadow.altar.tooltip.biome", "群系限定：必须在「繁花森林」或「向日葵平原」群系中才能凝聚春息结晶！");
+		builder.add("jei.floral_shadow.info.floral_extractor", "萃花台可将 1 朵原版绑定花与 4 份对应花尘淬炼为发光专属灵花，用于后续在花神石台铸造五大花神核心。");
+		builder.add("jei.floral_shadow.info.blossom_altar", "花神石台需在其周围 3×3 环绕摆放 8 个插有任意花朵的花盆才能启动。支持无序投入材料铸造春息结晶、落芳弓与五大花神核心。");
+		builder.add("jei.floral_shadow.info.spring_breath_crystal", "春息结晶必须在「繁花森林」或「向日葵平原」群系中的花神石台合成（需周围 8 盆花，材料为任意花尘 ×8 + 金锭 + 玻璃瓶）。");
+		builder.add("jei.floral_shadow.info.falling_blossom_bow", "主手持落芳弓按 [G] 打开花神核心插槽。镶嵌核心后，携带装有对应花尘的「缀花囊」即可自动供弹并触发专属花神技能。");
+		builder.add("jei.floral_shadow.info.blossom_dew", "花神凝露可由酿造台用水瓶 + 对应原版花酿制（上限堆叠 16）。在铁砧中与对应花神核心合成，每瓶消耗 5 级经验恢复 50 点耐久，支持批量修复且无铁砧递增惩罚。");
 	}
 }

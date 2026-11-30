@@ -11,18 +11,18 @@ import org.joml.Matrix3x2fStack;
  * 繁花树叶主题 GUI 共用动效与高精图集绘制工具：
  * 映射 256×256 的 floral_gui_widgets.png（花瓣、嫩叶、八瓣圣阵、叶环、星芒、花苞、书签与空槽水印）。
  */
-final class FloralGuiArt {
-	static final Identifier WIDGETS_TEX = FloralShadowMod.id("textures/gui/container/floral_gui_widgets.png");
-	static final Identifier BOW_MOTIFS_TEX = FloralShadowMod.id("textures/gui/container/bow_core_motifs.png");
+public final class FloralGuiArt {
+	public static final Identifier WIDGETS_TEX = FloralShadowMod.id("textures/gui/container/floral_gui_widgets.png");
+	public static final Identifier BOW_MOTIFS_TEX = FloralShadowMod.id("textures/gui/container/bow_core_motifs.png");
 
 	private FloralGuiArt() {}
 
-	static int argb(float alpha, int rgb) {
+	public static int argb(float alpha, int rgb) {
 		int a = Mth.clamp((int) (alpha * 255.0F), 0, 255);
 		return (a << 24) | (rgb & 0x00FFFFFF);
 	}
 
-	static int lerpRgb(int c1, int c2, float t) {
+	public static int lerpRgb(int c1, int c2, float t) {
 		float tc = Mth.clamp(t, 0.0F, 1.0F);
 		int r1 = (c1 >> 16) & 0xFF, g1 = (c1 >> 8) & 0xFF, b1 = c1 & 0xFF;
 		int r2 = (c2 >> 16) & 0xFF, g2 = (c2 >> 8) & 0xFF, b2 = c2 & 0xFF;
@@ -32,7 +32,7 @@ final class FloralGuiArt {
 		return (r << 16) | (g << 8) | b;
 	}
 
-	static float cubicBezier(float t, float p0, float p1, float p2, float p3) {
+	public static float cubicBezier(float t, float p0, float p1, float p2, float p3) {
 		float u = 1.0F - t;
 		return u * u * u * p0 + 3.0F * u * u * t * p1 + 3.0F * u * t * t * p2 + t * t * t * p3;
 	}
@@ -40,7 +40,7 @@ final class FloralGuiArt {
 	/**
 	 * 以中心点 (cx, cy) 为锚点，按指定角度与逻辑宽高绘制任意 256×256 图集中的高清元件。
 	 */
-	static void drawCenteredAtlas(
+	public static void drawCenteredAtlas(
 			GuiGraphicsExtractor graphics,
 			Identifier atlas,
 			float cx, float cy,
@@ -70,7 +70,7 @@ final class FloralGuiArt {
 		pose.popMatrix();
 	}
 
-	static void drawCenteredWidget(
+	public static void drawCenteredWidget(
 			GuiGraphicsExtractor graphics,
 			float cx, float cy,
 			float rotRad,
@@ -151,7 +151,7 @@ final class FloralGuiArt {
 	/**
 	 * 沿三次贝塞尔藤蔓曲线渲染流动的发光花露 / 灵能光珠。
 	 */
-	static void drawConduitFlow(
+	public static void drawConduitFlow(
 			GuiGraphicsExtractor graphics,
 			float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3,
 			float timeSec, float speed, int count, int rgb, float intensity

@@ -160,5 +160,21 @@ public class FloralShadowEnLangProvider extends FabricLanguageProvider {
 		builder.add("message.floral_shadow.core_just_depleted", "Flower Core depleted! Press G to remove and repair with Dew");
 		builder.add("message.floral_shadow.redthorn_crit_up", "Redthorn Crit Chance increased to %1$s%% (%2$s kills)");
 		builder.add("message.floral_shadow.altar_incomplete", "Blossom Altar incomplete: missing %1$s potted flower(s) around it!");
+
+		// JEI recipe categories & information pages
+		builder.add("jei.floral_shadow.category.floral_extractor", "Floral Extraction");
+		builder.add("jei.floral_shadow.category.blossom_altar", "Blossom Altar Ritual");
+		builder.add("jei.floral_shadow.extractor.time", "%1$ss");
+		builder.add("jei.floral_shadow.extractor.tooltip", "Place 1 bound vanilla flower and 4 matching Flower Dust in a Floral Extractor (4.0s) to infuse a Spirit Flower.");
+		builder.add("jei.floral_shadow.altar.requirement_pots", "8 Potted Flowers · 3.0s");
+		builder.add("jei.floral_shadow.altar.requirement_biome", "Flower Biome · 8 Potted Flowers");
+		builder.add("jei.floral_shadow.altar.tooltip.structure", "Structure: Surround the Blossom Altar in a 3×3 ring with 8 flower pots holding any flower.");
+		builder.add("jei.floral_shadow.altar.tooltip.shapeless", "Inputs are shapeless across the 3 slots and channel automatically for 3.0 seconds.");
+		builder.add("jei.floral_shadow.altar.tooltip.biome", "Biome Required: Must be placed in a Flower Forest or Sunflower Plains biome to forge Spring Breath Crystal!");
+		builder.add("jei.floral_shadow.info.floral_extractor", "The Floral Extractor infuses 1 bound vanilla flower and 4 matching Flower Dust into a luminous Spirit Flower used for forging Flower God Cores.");
+		builder.add("jei.floral_shadow.info.blossom_altar", "Surround the Blossom Altar with 8 potted flowers in a 3×3 ring. Place ingredients in any order to forge Spring Breath Crystal, Falling Blossom Bow, and all 5 Flower God Cores.");
+		builder.add("jei.floral_shadow.info.spring_breath_crystal", "Spring Breath Crystal must be forged at a Blossom Altar located inside a Flower Forest or Sunflower Plains biome (surrounded by 8 potted flowers), using 8 of any Flower Dust + 1 Gold Ingot + 1 Glass Bottle.");
+		builder.add("jei.floral_shadow.info.falling_blossom_bow", "Hold the Falling Blossom Bow in your main hand and press [G] to open its Core Slot. Carry a Blossom Pouch with matching Flower Dust to auto-supply ammo and unleash each Core's powers.");
+		builder.add("jei.floral_shadow.info.blossom_dew", "Brew Blossom Dew from a Water Bottle and the matching vanilla flower (stacks to 16). Combine with its matching Flower God Core on an Anvil to restore 50 durability per bottle for 5 XP levels with no repair-cost penalty.");
 	}
 }

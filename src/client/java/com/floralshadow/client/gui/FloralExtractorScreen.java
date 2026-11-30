@@ -38,6 +38,14 @@ public class FloralExtractorScreen extends AbstractContainerScreen<FloralExtract
 		super(menu, playerInventory, title, GUI_W, GUI_H);
 	}
 
+	public int floralLeftPos() {
+		return this.leftPos;
+	}
+
+	public int floralTopPos() {
+		return this.topPos;
+	}
+
 	@Override
 	protected void init() {
 		super.init();
