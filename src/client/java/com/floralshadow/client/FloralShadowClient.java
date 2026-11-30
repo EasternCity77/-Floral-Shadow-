@@ -18,6 +18,7 @@ import com.floralshadow.client.render.block.FloralExtractorRenderer;
 import com.floralshadow.client.render.bow.FallingBlossomBowItemModel;
 import com.floralshadow.client.render.core.BlossomCoreItemModel;
 import com.floralshadow.client.render.flower.SpiritFlowerItemModel;
+import com.floralshadow.client.render.relic.FloralRelicItemModel;
 import com.floralshadow.client.vfx.BlossomVortexClientManager;
 import com.floralshadow.item.FallingBlossomBowItem;
 import com.floralshadow.network.OpenBowCoreGuiPayload;
@@ -78,6 +79,10 @@ public class FloralShadowClient implements ClientModInitializer {
 		ItemModelsAccessor.floralShadow$getIdMapper().put(
 				FloralShadowMod.id("spirit_flower_3d"),
 				SpiritFlowerItemModel.Unbaked.MAP_CODEC
+		);
+		ItemModelsAccessor.floralShadow$getIdMapper().put(
+				FloralShadowMod.id("floral_relic_3d"),
+				FloralRelicItemModel.Unbaked.MAP_CODEC
 		);
 
 		// 5. 注册快捷键（默认 G 键打开落芳弓核心插槽）

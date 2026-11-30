@@ -1,0 +1,43 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "particle": "floral_shadow:item/spring_breath_crystal"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [ 4, -14, 0 ],
+      "translation": [ 0.0, 2.4, 1.2 ],
+      "scale": [ 0.58, 0.58, 0.58 ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [ 4, 14, 0 ],
+      "translation": [ 0.0, 2.4, 1.2 ],
+      "scale": [ 0.58, 0.58, 0.58 ]
+    },
+    "firstperson_righthand": {
+      "rotation": [ 6, -20, 4 ],
+      "translation": [ 0.6, 2.6, 0.5 ],
+      "scale": [ 0.78, 0.78, 0.78 ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [ 6, 20, -4 ],
+      "translation": [ 0.6, 2.6, 0.5 ],
+      "scale": [ 0.78, 0.78, 0.78 ]
+    },
+    "ground": {
+      "rotation": [ 0, 0, 0 ],
+      "translation": [ 0.0, 4.0, 0.0 ],
+      "scale": [ 0.68, 0.68, 0.68 ]
+    },
+    "fixed": {
+      "rotation": [ 0, 0, 0 ],
+      "translation": [ 0.0, 0.2, 0.0 ],
+      "scale": [ 0.92, 0.92, 0.92 ]
+    },
+    "head": {
+      "rotation": [ 0, 0, 0 ],
+      "translation": [ 0.0, 12.6, 0.0 ],
+      "scale": [ 0.88, 0.88, 0.88 ]
+    }
+  }
+}

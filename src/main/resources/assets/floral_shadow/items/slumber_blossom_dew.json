@@ -1,6 +1,21 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "floral_shadow:item/slumber_blossom_dew"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "floral_shadow:item/slumber_blossom_dew"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "floral_shadow:floral_relic_3d",
+      "base": "floral_shadow:item/floral_relic_3d_base"
+    }
   }
 }
