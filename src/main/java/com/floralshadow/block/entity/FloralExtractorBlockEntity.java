@@ -7,11 +7,16 @@ import com.floralshadow.menu.FloralExtractorMenu;
 import com.floralshadow.registry.ModBlockEntities;
 import com.floralshadow.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -78,6 +83,29 @@ public class FloralExtractorBlockEntity extends BlockEntity implements Container
 		super(ModBlockEntities.FLORAL_EXTRACTOR, pos, state);
 	}
 
+	public static void clientTick(Level level, BlockPos pos, BlockState state, FloralExtractorBlockEntity be) {
+		if (state.getValue(FloralExtractorBlock.WORKING)) {
+			be.progress = Math.min(MAX_PROGRESS, be.progress + 1);
+		} else {
+			be.progress = 0;
+		}
+	}
+
+	public int getProgress() {
+		return this.progress;
+	}
+
+	public int getActiveCoreId() {
+		return this.activeCoreId;
+	}
+
+	private void syncToClients() {
+		if (this.level != null && !this.level.isClientSide()) {
+			BlockState state = this.getBlockState();
+			this.level.sendBlockUpdated(this.worldPosition, state, state, 3);
+		}
+	}
+
 	public static void serverTick(Level level, BlockPos pos, BlockState state, FloralExtractorBlockEntity be) {
 		if (!(level instanceof ServerLevel serverLevel)) {
 			return;
@@ -99,11 +127,15 @@ public class FloralExtractorBlockEntity extends BlockEntity implements Container
 
 			if (!state.getValue(FloralExtractorBlock.WORKING)) {
 				serverLevel.setBlock(pos, state.setValue(FloralExtractorBlock.WORKING, true), 3);
+				be.syncToClients();
+			} else if (be.progress == 1 || be.progress % 10 == 0) {
+				be.syncToClients();
 			}
 
 			if (be.progress >= MAX_PROGRESS) {
 				be.completeCraft(serverLevel, pos, matched);
 				be.progress = 0;
+				be.syncToClients();
 			}
 			be.setChanged();
 		} else {
@@ -115,6 +147,7 @@ public class FloralExtractorBlockEntity extends BlockEntity implements Container
 			}
 			if (changed) {
 				be.setChanged();
+				be.syncToClients();
 			}
 		}
 	}
@@ -179,6 +212,7 @@ public class FloralExtractorBlockEntity extends BlockEntity implements Container
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
+		this.items.clear();
 		ContainerHelper.loadAllItems(input, this.items);
 		this.progress = input.getIntOr("Progress", 0);
 		this.activeCoreId = input.getIntOr("ActiveCoreId", -1);
@@ -215,9 +249,22 @@ public class FloralExtractorBlockEntity extends BlockEntity implements Container
 	}
 
 	@Override
+	public Packet<ClientGamePacketListener> getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+		return this.saveWithoutMetadata(registries);
+	}
+
+	@Override
 	public ItemStack removeItem(int slot, int amount) {
 		ItemStack removed = ContainerHelper.removeItem(this.items, slot, amount);
-		if (!removed.isEmpty()) this.setChanged();
+		if (!removed.isEmpty()) {
+			this.setChanged();
+			this.syncToClients();
+		}
 		return removed;
 	}
 
@@ -231,6 +278,7 @@ public class FloralExtractorBlockEntity extends BlockEntity implements Container
 		this.items.set(slot, stack);
 		stack.limitSize(this.getMaxStackSize(stack));
 		this.setChanged();
+		this.syncToClients();
 	}
 
 	@Override
@@ -242,5 +290,6 @@ public class FloralExtractorBlockEntity extends BlockEntity implements Container
 	public void clearContent() {
 		this.items.clear();
 		this.setChanged();
+		this.syncToClients();
 	}
 }

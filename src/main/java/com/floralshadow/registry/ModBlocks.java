@@ -25,6 +25,7 @@ public final class ModBlocks {
 			BlockBehaviour.Properties.of()
 					.strength(2.0F, 6.0F)
 					.sound(SoundType.WOOD)
+					.noOcclusion()
 					.lightLevel(state -> state.getValue(FloralExtractorBlock.WORKING) ? 9 : 0)
 	);
 
@@ -35,6 +36,7 @@ public final class ModBlocks {
 					.strength(2.0F, 6.0F)
 					.requiresCorrectToolForDrops()
 					.sound(SoundType.STONE)
+					.noOcclusion()
 					.lightLevel(state -> state.getValue(BlossomAltarBlock.ACTIVE) ? 13 : 0)
 	);
 

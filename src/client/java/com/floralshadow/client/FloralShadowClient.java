@@ -13,12 +13,15 @@ import com.floralshadow.client.model.BowStringTintSource;
 import com.floralshadow.client.model.CoreWitheredProperty;
 import com.floralshadow.client.network.ModClientNetworking;
 import com.floralshadow.client.render.BlossomArrowRenderer;
+import com.floralshadow.client.render.block.BlossomAltarRenderer;
+import com.floralshadow.client.render.block.FloralExtractorRenderer;
 import com.floralshadow.client.render.bow.FallingBlossomBowItemModel;
 import com.floralshadow.client.render.core.BlossomCoreItemModel;
 import com.floralshadow.client.render.flower.SpiritFlowerItemModel;
 import com.floralshadow.client.vfx.BlossomVortexClientManager;
 import com.floralshadow.item.FallingBlossomBowItem;
 import com.floralshadow.network.OpenBowCoreGuiPayload;
+import com.floralshadow.registry.ModBlockEntities;
 import com.floralshadow.registry.ModEntities;
 import com.floralshadow.registry.ModMenus;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -26,6 +29,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -51,10 +55,12 @@ public class FloralShadowClient implements ClientModInitializer {
 		MenuScreens.register(ModMenus.FLORAL_EXTRACTOR, FloralExtractorScreen::new);
 		MenuScreens.register(ModMenus.BLOSSOM_ALTAR, BlossomAltarScreen::new);
 
-		// 2. 注册实体渲染器
+		// 2. 注册实体与方块实体 3D 动态渲染器
 		EntityRendererRegistry.register(ModEntities.BLOSSOM_ARROW, BlossomArrowRenderer::new);
 		EntityRendererRegistry.register(ModEntities.BLOSSOM_MIST, NoopRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SUMMONED_MINION, ZombieRenderer::new);
+		BlockEntityRendererRegistry.register(ModBlockEntities.BLOSSOM_ALTAR, BlossomAltarRenderer::new);
+		BlockEntityRendererRegistry.register(ModBlockEntities.FLORAL_EXTRACTOR, FloralExtractorRenderer::new);
 
 		// 3. 注册 26.3 分层动态模型属性、染色源与 3D 落芳弓实时动态渲染器
 		SelectItemModelProperties.ID_MAPPER.put(FloralShadowMod.id("blossom_core"), BlossomCoreSelectProperty.TYPE);
