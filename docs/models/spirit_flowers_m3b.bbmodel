@@ -1,0 +1,983 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "spirit_flowers_m3b",
+  "model_identifier": "floral_shadow_spirit_flowers",
+  "visible_box": [
+    5,
+    2,
+    2
+  ],
+  "resolution": {
+    "width": 256,
+    "height": 256
+  },
+  "elements": [
+    {
+      "name": "crimson_rose_stem_lower",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -32.35,
+        0.0,
+        -0.35
+      ],
+      "to": [
+        -31.65,
+        5.5,
+        0.35
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -32.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "4710a2c3-4755-4ee3-a1b9-be52974d3f2c"
+    },
+    {
+      "name": "crimson_rose_stem_upper",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -32.3,
+        5.2,
+        -0.3
+      ],
+      "to": [
+        -31.7,
+        10.4,
+        0.3
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -32.0,
+        5.2,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "f84bcb16-7736-47fa-8d58-a1a79ec93094"
+    },
+    {
+      "name": "crimson_rose_leaf_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -35.2,
+        3.8,
+        -0.1
+      ],
+      "to": [
+        -32.4,
+        5.6,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -32.0,
+        4.2,
+        0.0
+      ],
+      "rotation": [
+        12.0,
+        0.0,
+        28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "dd428ffe-0f8c-40da-ae24-5f664dae9265"
+    },
+    {
+      "name": "crimson_rose_leaf_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -31.6,
+        5.2,
+        -0.1
+      ],
+      "to": [
+        -28.8,
+        7.0,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -32.0,
+        5.6,
+        0.0
+      ],
+      "rotation": [
+        -12.0,
+        0.0,
+        -28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "0d749842-7d10-4f4d-b1f0-18ca6460f5a4"
+    },
+    {
+      "name": "crimson_rose_bloom_head",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -34.6,
+        9.6,
+        -2.6
+      ],
+      "to": [
+        -29.4,
+        14.0,
+        2.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "type": "cube",
+      "uuid": "2a424ba7-53d2-4719-8f26-9a5cc7bcf822"
+    },
+    {
+      "name": "slumber_poppy_stem_lower",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -16.35,
+        0.0,
+        -0.35
+      ],
+      "to": [
+        -15.65,
+        5.5,
+        0.35
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -16.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "3f235b7b-3c8d-48d4-a4e7-77cffb853cdd"
+    },
+    {
+      "name": "slumber_poppy_stem_upper",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -16.3,
+        5.2,
+        -0.3
+      ],
+      "to": [
+        -15.7,
+        10.4,
+        0.3
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -16.0,
+        5.2,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "fd45fd0a-c6bd-4673-ad2b-6211af7a66d7"
+    },
+    {
+      "name": "slumber_poppy_leaf_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -19.2,
+        3.8,
+        -0.1
+      ],
+      "to": [
+        -16.4,
+        5.6,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -16.0,
+        4.2,
+        0.0
+      ],
+      "rotation": [
+        12.0,
+        0.0,
+        28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "cc2954b2-0722-4464-8d59-6b66cc7df4b8"
+    },
+    {
+      "name": "slumber_poppy_leaf_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -15.6,
+        5.2,
+        -0.1
+      ],
+      "to": [
+        -12.8,
+        7.0,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -16.0,
+        5.6,
+        0.0
+      ],
+      "rotation": [
+        -12.0,
+        0.0,
+        -28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "84f040cf-90f1-4e77-8577-19d9dd4dc05d"
+    },
+    {
+      "name": "slumber_poppy_bloom_head",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -18.6,
+        9.6,
+        -2.6
+      ],
+      "to": [
+        -13.4,
+        14.0,
+        2.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "type": "cube",
+      "uuid": "91577029-5ca7-4b3a-995b-6f83a113a2d8"
+    },
+    {
+      "name": "spirit_orchid_stem_lower",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -0.35,
+        0.0,
+        -0.35
+      ],
+      "to": [
+        0.35,
+        5.5,
+        0.35
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "fdb444f4-a548-45c5-b87f-0053c7bcd885"
+    },
+    {
+      "name": "spirit_orchid_stem_upper",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -0.3,
+        5.2,
+        -0.3
+      ],
+      "to": [
+        0.3,
+        10.4,
+        0.3
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        5.2,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "d9ecadac-cf39-4422-9822-b0f6d7e4a5b7"
+    },
+    {
+      "name": "spirit_orchid_leaf_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.2,
+        3.8,
+        -0.1
+      ],
+      "to": [
+        -0.4,
+        5.6,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        4.2,
+        0.0
+      ],
+      "rotation": [
+        12.0,
+        0.0,
+        28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "8e9a5dff-5aa0-4475-b13e-5da961e126d5"
+    },
+    {
+      "name": "spirit_orchid_leaf_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        0.4,
+        5.2,
+        -0.1
+      ],
+      "to": [
+        3.2,
+        7.0,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        5.6,
+        0.0
+      ],
+      "rotation": [
+        -12.0,
+        0.0,
+        -28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "19f0636a-b823-48b3-9226-893c1eda0a2e"
+    },
+    {
+      "name": "spirit_orchid_bloom_head",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -2.6,
+        9.6,
+        -2.6
+      ],
+      "to": [
+        2.6,
+        14.0,
+        2.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "type": "cube",
+      "uuid": "3d90a135-d58b-420f-bf03-84b4e4bf9558"
+    },
+    {
+      "name": "solar_sunflower_stem_lower",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        15.65,
+        0.0,
+        -0.35
+      ],
+      "to": [
+        16.35,
+        5.5,
+        0.35
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        16.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "1aa5b6bb-ce7d-48db-9fd4-a7c9fb6cb648"
+    },
+    {
+      "name": "solar_sunflower_stem_upper",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        15.7,
+        5.2,
+        -0.3
+      ],
+      "to": [
+        16.3,
+        10.4,
+        0.3
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        16.0,
+        5.2,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "d8cbaac1-8f5e-4037-b347-0a62b39286e6"
+    },
+    {
+      "name": "solar_sunflower_leaf_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        12.8,
+        3.8,
+        -0.1
+      ],
+      "to": [
+        15.6,
+        5.6,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        16.0,
+        4.2,
+        0.0
+      ],
+      "rotation": [
+        12.0,
+        0.0,
+        28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "7250f9bf-5ef2-4107-a6d8-8c341017a8b9"
+    },
+    {
+      "name": "solar_sunflower_leaf_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        16.4,
+        5.2,
+        -0.1
+      ],
+      "to": [
+        19.2,
+        7.0,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        16.0,
+        5.6,
+        0.0
+      ],
+      "rotation": [
+        -12.0,
+        0.0,
+        -28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "a3133d64-473d-40c7-8c31-3b6758231b89"
+    },
+    {
+      "name": "solar_sunflower_bloom_head",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        13.4,
+        9.6,
+        -2.6
+      ],
+      "to": [
+        18.6,
+        14.0,
+        2.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "type": "cube",
+      "uuid": "3a8bcb11-3e1f-4a4f-ac4b-bb89ed60b5c8"
+    },
+    {
+      "name": "withered_rose_stem_lower",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        31.65,
+        0.0,
+        -0.35
+      ],
+      "to": [
+        32.35,
+        5.5,
+        0.35
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        32.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "d8bcdc4c-bca0-4da4-8d80-255b852c3438"
+    },
+    {
+      "name": "withered_rose_stem_upper",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        31.7,
+        5.2,
+        -0.3
+      ],
+      "to": [
+        32.3,
+        10.4,
+        0.3
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        32.0,
+        5.2,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "uv_offset": [
+        0,
+        72
+      ],
+      "type": "cube",
+      "uuid": "ea8c24ec-da07-4995-b9f3-6063ed505c23"
+    },
+    {
+      "name": "withered_rose_leaf_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        28.8,
+        3.8,
+        -0.1
+      ],
+      "to": [
+        31.6,
+        5.6,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        32.0,
+        4.2,
+        0.0
+      ],
+      "rotation": [
+        12.0,
+        0.0,
+        28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "8635bc3e-e304-40cd-befa-f53a6dfb6cfb"
+    },
+    {
+      "name": "withered_rose_leaf_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        32.4,
+        5.2,
+        -0.1
+      ],
+      "to": [
+        35.2,
+        7.0,
+        0.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        32.0,
+        5.6,
+        0.0
+      ],
+      "rotation": [
+        -12.0,
+        0.0,
+        -28.0
+      ],
+      "uv_offset": [
+        140,
+        0
+      ],
+      "type": "cube",
+      "uuid": "74d0a90f-c7a8-4082-9c64-5cce060acf0f"
+    },
+    {
+      "name": "withered_rose_bloom_head",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        29.4,
+        9.6,
+        -2.6
+      ],
+      "to": [
+        34.6,
+        14.0,
+        2.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "type": "cube",
+      "uuid": "43b1b7fc-872d-446b-9170-be9638f57c2f"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "crimson_rose",
+      "origin": [
+        -32.0,
+        8.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "5a9f69a5-545b-4a37-9c04-0acc7082f94a",
+      "export": true,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "4710a2c3-4755-4ee3-a1b9-be52974d3f2c",
+        "f84bcb16-7736-47fa-8d58-a1a79ec93094",
+        "dd428ffe-0f8c-40da-ae24-5f664dae9265",
+        "0d749842-7d10-4f4d-b1f0-18ca6460f5a4",
+        "2a424ba7-53d2-4719-8f26-9a5cc7bcf822"
+      ]
+    },
+    {
+      "name": "slumber_poppy",
+      "origin": [
+        -16.0,
+        8.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "80929f83-9ad8-4f4e-ba57-22848347c1eb",
+      "export": true,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "3f235b7b-3c8d-48d4-a4e7-77cffb853cdd",
+        "fd45fd0a-c6bd-4673-ad2b-6211af7a66d7",
+        "cc2954b2-0722-4464-8d59-6b66cc7df4b8",
+        "84f040cf-90f1-4e77-8577-19d9dd4dc05d",
+        "91577029-5ca7-4b3a-995b-6f83a113a2d8"
+      ]
+    },
+    {
+      "name": "spirit_orchid",
+      "origin": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "48f6708e-7397-4bcf-9f3e-f86e8ccaa2a2",
+      "export": true,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "fdb444f4-a548-45c5-b87f-0053c7bcd885",
+        "d9ecadac-cf39-4422-9822-b0f6d7e4a5b7",
+        "8e9a5dff-5aa0-4475-b13e-5da961e126d5",
+        "19f0636a-b823-48b3-9226-893c1eda0a2e",
+        "3d90a135-d58b-420f-bf03-84b4e4bf9558"
+      ]
+    },
+    {
+      "name": "solar_sunflower",
+      "origin": [
+        16.0,
+        8.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "d8301801-ad52-4b55-9d2f-8128fcb83c5a",
+      "export": true,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "1aa5b6bb-ce7d-48db-9fd4-a7c9fb6cb648",
+        "d8cbaac1-8f5e-4037-b347-0a62b39286e6",
+        "7250f9bf-5ef2-4107-a6d8-8c341017a8b9",
+        "a3133d64-473d-40c7-8c31-3b6758231b89",
+        "3a8bcb11-3e1f-4a4f-ac4b-bb89ed60b5c8"
+      ]
+    },
+    {
+      "name": "withered_rose",
+      "origin": [
+        32.0,
+        8.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "0ba5acb6-ca33-47ac-97d5-47efad49fccc",
+      "export": true,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        "d8bcdc4c-bca0-4da4-8d80-255b852c3438",
+        "ea8c24ec-da07-4995-b9f3-6063ed505c23",
+        "8635bc3e-e304-40cd-befa-f53a6dfb6cfb",
+        "74d0a90f-c7a8-4082-9c64-5cce060acf0f",
+        "43b1b7fc-872d-446b-9170-be9638f57c2f"
+      ]
+    }
+  ],
+  "textures": []
+}
