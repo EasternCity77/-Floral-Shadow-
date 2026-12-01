@@ -32,6 +32,10 @@ bin/
 
 run/
 
+# local publishing media (banners, upload logos, store copy)
+
+media/
+
 # java
 
 hs_err_*.log
